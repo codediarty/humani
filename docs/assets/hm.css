@@ -692,3 +692,8 @@ html.hz42-on,html.hz42-on body{overflow:hidden}
   html.am-tok-on .hd-r > .am-tok svg { width: 10px; height: 10px; }
   html.am-tok-on .hd-r > .am-tok b { font-size: 11px; }
 }
+
+/* 2026.12.02 토큰 코드가 있는 손님(html.am-tok-on)의 PC 좁은 화면(801~1080px): 위 메뉴와 남은 토큰 칸 때문에 머리가 화면 밖으로 밀리던 것 바로잡음.
+   1080px 아래는 큰 단추 글자를 짧은 '무료 검사'로, 980px 아래는 '토큰 충전' 단추를 잠시 숨김(남은 토큰 칸을 누르면 충전 쪽으로 감). 코드가 없는 손님 화면은 그대로 */
+@media (min-width: 801px) and (max-width: 1080px) { html.am-tok-on .hd-r .btn-p .hl { display: none; } html.am-tok-on .hd-r .btn-p .hs { display: inline; } }
+@media (min-width: 801px) and (max-width: 980px) { html.am-tok-on .hd-r .hd-tk { display: none; } }
