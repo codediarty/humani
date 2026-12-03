@@ -100,11 +100,15 @@ NAV = [("ai-tone/", "AI 말투 없애기"), ("ai-style/", "AI 문체 변환"), (
 # 예전: NAV = [("humanize/", "AI 휴머나이저"), ("pricing/", "요금"), ("guide/", "가이드"), ("faq/", "자주 묻는 질문")]
 
 
+# 2026.12.03 20:32 대표 '자동으로 해주는 사이트는 토큰 충전이 아니지않아? 우측 상단': 머리 오른쪽 '토큰 충전'(→ /pricing/) 을 '자동 개선 19,900원'(→ 첫 화면 #price)으로.
+#   토큰 충전은 요금 쪽 아래 칸 · 바닥 '요금 · 토큰 충전'에 그대로. 값을 바꾸면 이 단추 글도 같이 바꿀 것
+assert AH.PRICE == 19900, "머리 오른쪽 '자동 개선 19,900원' 단추 글도 같이 바꿀 것"
+
 def header(path):
     nav = "".join('<a href="/%s"%s>%s</a>' % (p, ' aria-current="page"' if path == p else "", t) for p, t in NAV)
     mnav = "".join('<a href="/%s">%s</a>' % (p, t) for p, t in NAV)
     return ('<header class="hd" id="hd"><div class="wrap hd-in">%s<nav class="nav" aria-label="주요 메뉴">%s</nav>'
-            '<div class="hd-r"><a class="btn btn-g btn-s hd-tk" href="/pricing/">토큰 충전</a><a class="btn btn-p btn-s" href="/#tool" data-tool><span class="hl">무료 AI 작성률 검사</span><span class="hs">무료 검사</span></a>'
+            '<div class="hd-r"><a class="btn btn-g btn-s hd-tk" href="/#price">자동 개선 19,900원</a><a class="btn btn-p btn-s" href="/#tool" data-tool><span class="hl">무료 AI 작성률 검사</span><span class="hs">무료 검사</span></a>'
             '<button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mnav">%s</button></div></div></header>'
             '<nav class="mnav" id="mnav" aria-label="모바일 메뉴">%s<a href="/results/">실제 측정 결과</a><a href="/about/">회사 소개</a></nav>') % (
         logo(), nav, ico("menu"), mnav)
