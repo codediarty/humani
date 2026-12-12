@@ -25,6 +25,7 @@ import guides as G  # noqa: E402
 import more_kw as MK  # noqa: E402
 import legal as LG  # noqa: E402
 import auto_home as AH  # noqa: E402  2026.12.01 AI 작성률 자동 개선(19,900원) 첫 화면 · 검색어 쪽
+import tool1212 as TK  # noqa: E402   2026.12.12 대학 과제 · 자소서 무료 도구 쪽(형제끼리 겹치지 않게 사이트마다 하나, 글은 브라우저 안에서만)
 import auto_pages as AP  # noqa: E402
 
 # ---------------- 설정 ----------------
@@ -120,7 +121,7 @@ def footer(tm=False, home=False):
     gk = ("/gptkiller/", "AI 탐지기 대비") if home else ("/gptkiller/", "GPT킬러 낮추기")
     tt = ("/turnitin-plagiarism/", "유사도 검사 대비") if home else ("/turnitin-plagiarism/", "턴잇인 표절률 낮추기")   # 2026.11.25 19:37 더함(첫 화면은 검사기 이름 없이)
     cols = [
-        ("서비스", [("/humanize/", "휴머나이징 도구"), ("/ai-check/", "AI 작성률 무료 검사"), ("/pricing/", "요금 · 토큰 충전"), ("/results/", "실제 측정 결과"), ("/faq/", "자주 묻는 질문")]),
+        ("서비스", [("/humanize/", "휴머나이징 도구"), ("/ai-check/", "AI 작성률 무료 검사"), ("/pricing/", "요금 · 토큰 충전"), ("/results/", "실제 측정 결과"), ("/faq/", "자주 묻는 질문"), ("/" + TK.PATH, "레포트 · 자소서 말투 점검")]),   # 2026.12.12 도구 쪽 더함
         ("많이 찾는 검색", [("/ai-humanizer/", "AI 휴머나이저"), ("/humanizing/", "AI 휴머나이징"), ("/lower-ai-rate/", "AI 작성률 낮추기"), ("/ai-plagiarism/", "AI 표절률 낮추기"), ck,
                        ("/ai-bypass/", "AI 탐지 우회"), gk, ("/free/", "AI 휴머나이저 무료"), ("/best-ai-humanizer/", "AI 휴머나이징 사이트"),
                        ("/gpt-plagiarism/", "GPT 표절률 낮추기"), ("/all-ai-plagiarism/", "모든 AI 표절률 낮추기"), ("/ai-detector/", "AI 탐지기 추천")]),  # 20:48 AI 탐지기 더함   # 2026.11.25 새 검색 쪽
@@ -756,6 +757,7 @@ if __name__ == "__main__":
     build_results()
     build_guides()
     build_static()
+    TK.build(globals())   # 2026.12.12 대학 과제 · 자소서 무료 도구 쪽(tool1212.py)
     build_seo()
     problems = verify()
     print("pages", len(PAGES), "problems", len(problems))
