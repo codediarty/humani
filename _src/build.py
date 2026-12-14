@@ -621,7 +621,7 @@ def build_results():
     page(R["path"], R["title"], R["desc"], body, ld=[APP, ds, ld_faq(R["faq"]), ld_crumbs(trail)], tool=False, priority="0.8", extra_head=AH.css_link("hm"), tail=AH.tail_scripts(VER))
 
 
-HUB_1214 = [("copykiller-ai-plagiarism/", "카피킬러", "카피킬러 AI 표절률 낮추는 법", "카피킬러 AI 표절률이 높게 나왔을 때 먼저 볼 말투 다섯 가지와 다듬는 여섯 단계."),   # 2026.12.14 17:40 대표
+HUB_1214 = [("copykiller-ai-plagiarism/", "카피킬러", "카피킬러 AI 표절률 낮추는 법", "카피킬러 AI 표절률이 높게 나왔을 때 AI 안 걸리게 하는 여섯 단계와 고친 예."),   # 2026.12.14 17:40 대표
             ("ai-tone/", "말투", "AI 말투 특징과 다듬는 순서", "문장 끝 반복 · 접속사 · 상투어처럼 AI 말투가 티 나는 곳 여섯 가지와 직접 다듬는 순서."),
             ("ai-style/", "문체", "AI 문체 특징과 다듬는 순서", "공식 같은 짜임 · 고른 문단 길이 · 개조식 남용 같은 AI 문체와 글 종류별로 다듬는 순서."),
             ("tone-check/", "도구", "레포트 · 자소서 말투 점검기", "구어체 · 문체 섞임 · 맞춤법을 이 브라우저 안에서 바로 찾아 줍니다."),
