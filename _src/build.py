@@ -451,7 +451,7 @@ def pricing_cards(cta_text="구매하기"):
 
 
 def cta_band(h="제출하기 전, 30초면 확인합니다", p="지금 쓴 글의 AI 작성률부터 무료로 확인하세요. 가입도, 카드 등록도 필요 없습니다."):
-    return ('<section class="sec-s cta-s"><div class="wrap"><div class="cta"><div class="cta-c"><h2>%s</h2><p>%s</p><div class="btns"><a class="btn btn-p btn-l" href="/#tool" data-tool>%s무료 AI 작성률 검사</a>'
+    return ('<section class="sec-s cta-s"><div class="wrap"><div class="cta"><div class="cta-c"><h2>%s</h2><p>%s</p><div class="btns"><a class="btn btn-p btn-l" href="/#tool" data-tool>%s무료로 검사하기</a>'
             '<a class="btn btn-w btn-l" href="/pricing/">요금 보기</a></div></div>%s</div></div></section>') % (h, p, ico("search"), robot_img(260, "cta-bot", ""))
 
 
@@ -478,7 +478,7 @@ def hero_with_tool(eyebrow, h1, lead, pts=None, cls="hero", ex="#example"):
     lux = ('<div class="hm-lux" aria-hidden="true"><i class="hm-glow g1"></i><i class="hm-glow g2"></i><i class="hm-glow g3"></i><svg class="hm-dial" viewBox="0 0 1000 1000" focusable="false"><defs><linearGradient id="hmArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d63ed" stop-opacity="0"/><stop offset=".55" stop-color="#1d63ed" stop-opacity=".95"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient><radialGradient id="hmDot"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8fb4ff"/><stop offset="1" stop-color="#1d63ed" stop-opacity="0"/></radialGradient></defs><g class="d1" fill="none"><circle cx="500" cy="500" r="492" stroke="#1d4ed8" stroke-opacity=".18"/><circle cx="500" cy="500" r="474" stroke="#1d4ed8" stroke-opacity=".26" stroke-width="14" stroke-dasharray="1.00 15.55"/><circle cx="500" cy="500" r="468" stroke="#1d4ed8" stroke-opacity=".34" stroke-width="26" stroke-dasharray="1.60 80.08"/><circle cx="500" cy="500" r="452" stroke="#1d4ed8" stroke-opacity=".16"/></g><g class="d2" fill="none"><circle cx="500" cy="500" r="404" stroke="#7c3aed" stroke-opacity=".3" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.01 35.25"/><circle cx="500" cy="500" r="386" stroke="#0ea5e9" stroke-opacity=".14"/><circle cx="500" cy="500" r="300" stroke="#1d4ed8" stroke-opacity=".08"/></g><g class="d3" fill="none"><circle cx="500" cy="500" r="492" stroke="url(#hmArc)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="432.8 2658.5"/><circle cx="992" cy="500" r="11" fill="url(#hmDot)" stroke="none"/></g><g class="d4" fill="none"><circle cx="500" cy="500" r="404" stroke="url(#hmArc)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="228.5 2310.0"/></g></svg></div>') if "home-hero" in cls else ""
     return ('<section class="%s" id="top">' + lux + '<div class="wrap"><div class="hero-copy">'
             '<p class="hero-pill">%s</p><h1 class="h1">%s</h1><p class="lead">%s</p>'
-            '<div class="hero-cta"><a class="btn btn-p btn-l" href="#tool" data-tool>무료로 AI 작성률 검사</a><a class="btn btn-g btn-l" href="%s">변환 전후 예시 보기</a></div>'
+            '<div class="hero-cta"><a class="btn btn-p btn-l" href="#tool" data-tool>무료로 검사하기</a><a class="btn btn-g btn-l" href="%s">변환 전후 예시 보기</a></div>'
             '<ul class="hero-pts">%s</ul></div>'
             '<div id="tool" class="tool-w">%s</div></div></section>') % (
         cls, eyebrow, h1, lead, ex, "".join("<li>%s%s</li>" % (ico("check"), t) for t in pts), tool_html())
@@ -555,6 +555,16 @@ def build_faq():
          body, ld=[ld_faq(allq), ld_crumbs(trail)], priority="0.8")
 
 
+# 12.14 '함께 보면 좋은 페이지' 링크 글(메인 검색어 대신 Humani 주제 말, 주소는 그대로)
+REL_1214 = {"ai-bypass/": "AI 판정 대처법", "ai-check/": "무료 검사 하는 법", "ai-converter/": "문체 변환기 쓰기 전에", "ai-detector/": "AI 판정 도구 고르기",
+            "ai-humanizer/": "말투 다듬기 원리", "ai-plagiarism/": "AI 글 표절 대비", "all-ai-plagiarism/": "AI 모델별 표절 대비", "best-ai-humanizer/": "말투 다듬기 서비스 고르기",
+            "copykiller/": "표절 검사 결과 대비", "free/": "무료로 쓰는 법", "gptkiller/": "AI 판정 결과 읽기", "guide/ai-patterns/": "AI 말투 버릇",
+            "guide/chatgpt-tone/": "챗GPT 말투 고르기", "guide/gptkiller-tips/": "AI 판정 줄이는 습관", "guide/how-ai-detectors-work/": "검사기가 보는 신호",
+            "guide/thesis-checklist/": "학위논문 제출 전 점검", "guide/copykiller-ai-rate-0/": "표절 검사 0% 이야기", "guide/copykiller-under-20/": "검사 결과 20% 미만 만들기",
+            "guide/resume-ai/": "자소서 말투 다듬기", "humanizing/": "문체 다듬기 과정", "lower-ai-rate/": "AI 판정 문장 줄이기", "natural/": "자연스러운 문장 쓰기",
+            "pricing/": "이용 요금", "report/": "레포트 말투 다듬기", "resume/": "자기소개서 말투 다듬기", "thesis/": "논문 말투 다듬기"}
+
+
 def build_landings():
     for L in LP.LANDINGS:
         trail = [(L["crumb"], L["path"])]
@@ -564,7 +574,7 @@ def build_landings():
         body += ('<section class="sec alt" id="example"><div class="wrap"><div class="center"><p class="kick">%s실제 엔진으로 잰 결과</p><h2 class="h2">%s</h2><p class="sub">보라색은 AI로 검출된 문장, 초록색은 사람 문장으로 바꾼 곳입니다.</p></div>%s</div></section>') % (ico("eye"), L.get("cmp_h") or "휴머나이징 전과 후, 직접 비교해 보세요", compare_block())
         body += AH.how("hm")   # 12.14 토큰 결제 흐름(P.how_section) 대신 문서 개선 흐름
         body += '<section class="sec"><div class="wrap-n"><h2 class="h2 center">%s 자주 묻는 질문</h2>%s<div class="rel"><h3>함께 보면 좋은 페이지</h3><div class="links">%s</div></div></div></section>' % (
-            esc(L["crumb"]), faq_html(L["faq"]), "".join('<a href="/%s">%s</a>' % (u, t) for u, t in L["related"]))
+            esc(L["crumb"]), faq_html(L["faq"]), "".join('<a href="/%s">%s</a>' % (u, REL_1214.get(u, t)) for u, t in L["related"]))
         body += AH.price("hm")   # 2026.12.01(예전: 토큰 요금 price_section)
         body += cta_band() + AH.cfg_div("hm")
         page(L["path"], L["title"], L["desc"], body, ld=[APP, ld_faq(L["faq"]), ld_crumbs(trail), ld_howto(L["h1t"], P.HOW_STEPS)], tool=False, priority=L.get("prio", "0.9"),
@@ -602,7 +612,7 @@ def build_results():
              '<h2>AI 작성률 0%%에 얼마나 가까워질까</h2><p>한 번의 휴머나이징으로 대부분 안전 구간(20%% 미만)까지 내려갑니다. 보라색 문장이 남아 있으면 그 글로 한 번 더 다듬으면 0%%에 가까워집니다. 다만 0%%라는 숫자보다 중요한 것은 표시될 문장이 남지 않게 하는 것입니다. 방법은 <a href="/guide/copykiller-ai-rate-0/">카피킬러 AI 작성률 0%% 가이드</a>에 정리했습니다.</p>'
              '<h2>왜 후기 대신 측정값인가</h2><p>후기와 별점은 꾸며낼 수 있지만 측정값은 누구나 다시 재 볼 수 있습니다. 휴머나이는 지어낸 후기 · 별점 · 이용자 수를 싣지 않습니다.</p></div></section>')
     body += '<section class="sec"><div class="wrap-n"><h2 class="h2 center">실제 측정 결과 자주 묻는 질문</h2>%s<div class="rel"><h3>함께 보면 좋은 페이지</h3><div class="links">%s</div></div></div></section>' % (
-        faq_html(R["faq"]), "".join('<a href="/%s">%s</a>' % (u, t) for u, t in R["related"]))
+        faq_html(R["faq"]), "".join('<a href="/%s">%s</a>' % (u, REL_1214.get(u, t)) for u, t in R["related"]))
     body += AH.price("hm")   # 12.14 토큰 요금(price_section) 대신
     body += cta_band("내 글도 직접 재 보세요", "가입 없이 무료로 AI 작성률을 검사하고, 결과를 본 뒤 필요할 때만 결제하세요.") + AH.cfg_div("hm")
     ds = {"@type": "Dataset", "name": "Humani AI 휴머나이징 전후 AI 작성률 실측", "description": fill(R["answer"]).replace("<b>", "").replace("</b>", ""), "inLanguage": "ko-KR",
@@ -611,9 +621,19 @@ def build_results():
     page(R["path"], R["title"], R["desc"], body, ld=[APP, ds, ld_faq(R["faq"]), ld_crumbs(trail)], tool=False, priority="0.8", extra_head=AH.css_link("hm"), tail=AH.tail_scripts(VER))
 
 
+HUB_1214 = [("ai-tone/", "말투", "AI 말투 특징과 다듬는 순서", "문장 끝 반복 · 접속사 · 상투어처럼 AI 말투가 티 나는 곳 여섯 가지와 직접 다듬는 순서."),
+            ("ai-style/", "문체", "AI 문체 특징과 다듬는 순서", "공식 같은 짜임 · 고른 문단 길이 · 개조식 남용 같은 AI 문체와 글 종류별로 다듬는 순서."),
+            ("tone-check/", "도구", "레포트 · 자소서 말투 점검기", "구어체 · 문체 섞임 · 맞춤법을 이 브라우저 안에서 바로 찾아 줍니다."),
+            ("gpt-plagiarism/", "모델별", "GPT로 쓴 글 다듬는 순서", "챗GPT로 쓴 글이 표절 검사에 걸리는 까닭과 걸린 문장만 다듬는 순서."),
+            ("claude-plagiarism/", "모델별", "클로드로 쓴 글 다듬는 순서", "길고 조심스러운 클로드 문장을 짧게 나눠 다듬는 법."),
+            ("gemini-plagiarism/", "모델별", "제미나이로 쓴 글 다듬는 순서", "정리된 제미나이 문장을 풀어 쓰는 법."),
+            ("wrtn-plagiarism/", "모델별", "뤼튼으로 쓴 글 다듬는 순서", "뤼튼 결과를 다시 재고 다듬는 순서.")]
+
+
 def build_guides():
     trail0 = [("가이드", "guide/")]
-    cards = "".join('<a class="gcard rv" href="/guide/%s/"><small>%s</small><h2>%s</h2><p>%s</p></a>' % (g["slug"], g["cat"], esc(g["h1"]), esc(g["desc"])) for g in G.GUIDES)
+    # 12.14 모음 카드: 검색에 나가는 Humani 쪽만(예전: G.GUIDES 전체, 제목이 메인 검색어라 검색에서 뺀 글들). 가이드 글 쪽은 그대로
+    cards = "".join('<a class="gcard rv" href="/%s"><small>%s</small><h2>%s</h2><p>%s</p></a>' % (u, c, esc(h), esc(d)) for u, c, h, d in HUB_1214)
     body = ('<section class="ph"><div class="wrap">%s<h1 class="h1">AI 말투 다듬는 법 · 말투 가이드</h1><p class="lead">검사기가 무엇을 보고 AI 작성률을 매기는지, 어떻게 하면 AI 말투가 남지 않는 글이 되는지 정리했습니다.</p></div></section>'
             '<section class="sec-s"><div class="wrap"><div class="gcards">%s</div></div></section>') % (crumbs_html(trail0), cards)
     body += MK.GUIDE_HUB   # 11.23: 가이드 모음 쪽만의 읽는 순서 · 쓰는 방식
@@ -630,7 +650,7 @@ def build_guides():
         gmod = g.get("mod", g["date"])   # 11.23: 고친 날
         body = ('<article><section class="ph"><div class="wrap-n">%s<p class="kick">%s</p><h1 class="h1">%s</h1><p class="meta"><span>%s 편집팀</span><span>%s</span><span>읽는 데 %d분</span></p></div></section>'
                 '<section class="sec-s"><div class="wrap-n"><div class="answer">%s</div>%s<div class="prose">%s%s</div>'
-                '<div class="cta cta-in"><h2>내 글의 AI 작성률, 지금 바로 확인하세요</h2><p>가입 없이 무료 · 문장마다 AI 검출 여부를 보여 드립니다.</p><div class="btns"><a class="btn btn-p btn-l" href="/humanize/">%s무료 AI 작성률 검사</a></div></div>'
+                '<div class="cta cta-in"><h2>내 글의 AI 작성률, 지금 바로 확인하세요</h2><p>가입 없이 무료 · 문장마다 AI 검출 여부를 보여 드립니다.</p><div class="btns"><a class="btn btn-p btn-l" href="/humanize/">%s무료로 검사하기</a></div></div>'
                 '</div></section></article><section class="sec-s alt"><div class="wrap"><h2 class="h2">함께 읽으면 좋은 글</h2><div class="gcards">%s</div></div></section>') % (
             crumbs_html(trail), g["cat"], esc(g["h1"]), BRAND, gmod.replace("-", "."), max(2, len(re.sub(r"<[^>]+>", "", g["body"])) // 650), g["answer"], toc_html, g["body"], faqh, ico("search"), rel)
         art = {"@type": "Article", "headline": g["h1"], "description": g["desc"], "inLanguage": "ko-KR", "datePublished": g["date"], "dateModified": gmod,

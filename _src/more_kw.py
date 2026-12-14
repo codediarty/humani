@@ -268,9 +268,14 @@ PRICING_MORE = ('<section class="sec-s"><div class="wrap-n prose"><h2>상품을 
 
 
 # ---- 11.23: 가이드 모음 쪽(/guide/) 고유 구역 ----
-GUIDE_HUB = ('<section class="sec-s"><div class="wrap-n prose"><h2>이런 분이라면 이 순서로 읽으세요</h2>'
+GUIDE_HUB_OLD_HEAD = ('<section class="sec-s"><div class="wrap-n prose"><h2>이런 분이라면 이 순서로 읽으세요</h2>'
     "<h3>자기소개서를 준비하는 분</h3><p>" + '<a href="/guide/resume-ai/">자소서 AI 작성률 낮추는 법</a>' + "을 먼저 읽고, 문장을 고칠 때 " + '<a href="/guide/chatgpt-tone/">챗GPT 티 안 나게 쓰는 법</a>' + "을 옆에 두세요.</p>"
     "<h3>학위논문을 내는 분</h3><p>" + '<a href="/guide/thesis-checklist/">학위논문 AI 검사 대비 체크리스트</a>' + "로 순서를 잡고, 숫자를 더 낮춰야 하면 " + '<a href="/guide/copykiller-under-20/">카피킬러 AI 20% 미만 만드는 법</a>' + "으로 이어 가세요.</p>"
     "<h3>레포트 결과가 높게 나온 분</h3><p>" + '<a href="/guide/ai-patterns/">AI 패턴 8가지</a>' + "로 걸린 까닭을 찾고, " + '<a href="/guide/gptkiller-tips/">GPT킬러 안 걸리는 법</a>' + "을 함께 보세요.</p>"
-    "<h3>직접 썼는데 AI로 나온 분</h3><p>" + '<a href="/guide/how-ai-detectors-work/">AI 탐지기는 어떻게 AI 글을 잡을까</a>' + "를 읽고, " + '<a href="/ai-check/">무료 AI 작성률 검사</a>' + "로 어느 문장이 걸렸는지 확인하세요.</p>"
+    "<h3>직접 썼는데 AI로 나온 분</h3><p>" + '<a href="/guide/how-ai-detectors-work/">AI 탐지기는 어떻게 AI 글을 잡을까</a>' + "를 읽고, " + '<a href="/ai-check/">무료 AI 작성률 검사</a>' + "로 어느 문장이 걸렸는지 확인하세요.</p>")
+# 2026.12.14 대표 '메인 검색이랑 색인 겹치면 안 돼': 읽는 순서를 Humani 가 맡는 쪽(검색에 나가는 쪽)으로만(예전 앞부분은 GUIDE_HUB_OLD_HEAD)
+GUIDE_HUB = ('<section class="sec-s"><div class="wrap-n prose"><h2>이런 분이라면 이 순서로 읽으세요</h2>'
+    "<h3>자기소개서 · 레포트 말투가 걱정인 분</h3><p>" + '<a href="/ai-tone/">AI 말투 특징과 다듬는 순서</a>' + "를 먼저 읽고, " + '<a href="/tone-check/">레포트 · 자소서 말투 점검기</a>' + "로 내 글을 바로 확인하세요.</p>"
+    "<h3>보고서체 · 번역투가 걸리는 분</h3><p>" + '<a href="/ai-style/">AI 문체 특징과 다듬는 순서</a>' + "를 보세요.</p>"
+    "<h3>쓴 AI 모델별로 보고 싶은 분</h3><p>" + '<a href="/gpt-plagiarism/">GPT</a>, <a href="/claude-plagiarism/">클로드</a>, <a href="/gemini-plagiarism/">제미나이</a>, <a href="/wrtn-plagiarism/">뤼튼</a>' + "으로 쓴 글을 다듬는 순서를 정리했습니다.</p>"
     "<h2>가이드를 쓰는 방식</h2><p>Humani 가이드의 사례와 예문은 설명을 위해 만든 것이고, 실제 사용자 후기처럼 꾸미지 않습니다. 카피킬러 · GPT킬러 같은 이름은 검사기를 설명할 때만 쓰며, Humani 는 그 검사기들과 관계가 없습니다.</p></div></section>")
