@@ -115,11 +115,12 @@ def trust_strip(ico):
             "".join('<div class="tr"><dt>%s</dt><dd>%s</dd></div>' % (a, b) for a, b in items))
 
 
-SEARCH_CHIPS = [("ai-humanizer/", "AI 휴머나이저"), ("humanizing/", "AI 휴머나이징"), ("lower-ai-rate/", "AI 작성률 낮추기"), ("ai-check/", "AI 작성률 검사"),
-                ("ai-bypass/", "AI 탐지 우회"), ("lower-ai-rate/", "AI 표절률 낮추기"), ("natural/", "AI 티 안 나게"), ("free/", "AI 휴머나이저 무료"),
-                ("ai-converter/", "AI 문장 변환"), ("guide/ai-patterns/", "AI 패턴 제거"), ("thesis/", "논문 AI 작성률 낮추기"), ("resume/", "자기소개서 AI 작성률 낮추기"),
-                ("report/", "레포트 AI 탐지"), ("guide/chatgpt-tone/", "챗GPT 티 안 나게"), ("best-ai-humanizer/", "AI 휴머나이징 사이트"), ("results/", "휴머나이징 실제 측정 결과"),
-                ("gpt-plagiarism/", "GPT 표절률 낮추기"), ("claude-plagiarism/", "클로드 표절률"), ("gemini-plagiarism/", "제미나이 표절률"), ("wrtn-plagiarism/", "뤼튼 AI 탐지 방어"), ("all-ai-plagiarism/", "모든 AI 표절률 낮추기"), ("ai-detector/", "AI 탐지기")]   # 2026.11.25 새 검색 쪽(20:48 AI 탐지기 더함)
+SEARCH_CHIPS_1213 = "예전: AI 휴머나이저 · AI 휴머나이징 · AI 작성률 낮추기 · AI 작성률 검사 · AI 탐지 우회 · AI 표절률 낮추기 · AI 티 안 나게 · AI 휴머나이저 무료 · AI 문장 변환 · AI 패턴 제거 · 논문 AI 작성률 낮추기 · 자기소개서 AI 작성률 낮추기 · 레포트 AI 탐지 · 챗GPT 티 안 나게 · AI 휴머나이징 사이트 · 휴머나이징 실제 측정 결과 · 모든 AI 표절률 낮추기 · AI 탐지기"
+SEARCH_CHIPS = [("ai-humanizer/", "말투 다듬기 원리"), ("humanizing/", "문체 다듬기 과정"), ("lower-ai-rate/", "AI 판정 문장 줄이기"), ("ai-check/", "무료 검사 하는 법"),   # 12.14 메인 검색어 대신
+                ("ai-bypass/", "AI 판정 대처법"), ("lower-ai-rate/", "표절률 줄이는 순서"), ("natural/", "자연스러운 문장 쓰기"), ("free/", "무료로 쓰는 법"),
+                ("ai-converter/", "문체 변환기 쓰기 전에"), ("guide/ai-patterns/", "AI 말투 버릇"), ("thesis/", "논문 말투 다듬기"), ("resume/", "자기소개서 말투 다듬기"),
+                ("report/", "레포트 말투 다듬기"), ("guide/chatgpt-tone/", "챗GPT 말투 고르기"), ("best-ai-humanizer/", "말투 다듬기 서비스 고르기"), ("results/", "실제 측정 결과"),
+                ("gpt-plagiarism/", "GPT 표절률 낮추기"), ("claude-plagiarism/", "클로드 표절률"), ("gemini-plagiarism/", "제미나이 표절률"), ("wrtn-plagiarism/", "뤼튼 AI 탐지 방어"), ("all-ai-plagiarism/", "AI 모델별 표절 대비"), ("ai-detector/", "AI 판정 도구 고르기")]   # 2026.11.25 새 검색 쪽(20:48 AI 탐지기 더함)
 
 
 def search_chips(ico):

@@ -35,9 +35,9 @@ BRAND = "Humani"
 BRAND_KO = "휴머나이"
 BRAND_FULL = "Humani(휴머나이)"
 BRAND_EN = "Humani AI Humanizer"
-TAGLINE = "한국어 AI 휴머나이징 전문 서비스"
+TAGLINE = "한국어 AI 말투 다듬기 서비스"   # 12.14 메인 검색어(AI 휴머나이징) 대신(예전: 한국어 AI 휴머나이징 전문 서비스)
 VER = "20261205b"
-TODAY = "2026-12-01"   # 12.01 자동 개선 판(예전 2026-11-24)
+TODAY = "2026-12-14"   # 12.14 토큰 판매 정리 · 메인과 겹치는 검색어 정리(예전 2026-12-01)
 # Humani 배포(AIMarker 서버 프로젝트, 엔진과 같은 버전). 비어 있으면 AIMarker 배포 주소(am.js 기본값)를 씀
 API = os.environ.get("HM_API", "https://script.google.com/macros/s/AKfycbwz6qZyFtTdlU9NT35b0kFxRSVgpSC1AdYyzd_5oB_9wvV7qgk3foWEftud5VoV5aZqXA/exec")
 SHOP = "https://skkc.co.kr/shop_view?idx=%s&kaiec_buy=1"
@@ -97,7 +97,8 @@ def logo(uid="lg"):
 
 
 # 메뉴는 'AI 휴머나이저'(휴머나이징 도구) 하나로 합침(2026.11.21 대표 지시: 여러 개면 헷갈림)
-NAV = [("ai-tone/", "AI 말투 없애기"), ("ai-style/", "AI 문체 변환"), ("pricing/", "요금"), ("guide/", "가이드"), ("faq/", "자주 묻는 질문")]   # 2026.12.01 자동 개선 판: Humani 주제(AI 말투 · AI 문체)를 위 메뉴에. 토큰 도구(/humanize/)는 바닥글 · 토큰 충전 단추로
+NAV = [("ai-tone/", "AI 말투 특징"), ("ai-style/", "AI 문체 특징"), ("pricing/", "요금"), ("guide/", "가이드"), ("faq/", "자주 묻는 질문")]   # 12.14 메인(한국휴머나이저) 검색어 'AI 말투 없애기' · 'AI 문체 변환' 대신
+# 예전 줄 설명:   # 2026.12.01 자동 개선 판: Humani 주제(AI 말투 · AI 문체)를 위 메뉴에. 토큰 도구(/humanize/)는 바닥글 · 토큰 충전 단추로
 # 예전: NAV = [("humanize/", "AI 휴머나이저"), ("pricing/", "요금"), ("guide/", "가이드"), ("faq/", "자주 묻는 질문")]
 
 
@@ -109,7 +110,7 @@ def header(path):
     nav = "".join('<a href="/%s"%s>%s</a>' % (p, ' aria-current="page"' if path == p else "", t) for p, t in NAV)
     mnav = "".join('<a href="/%s">%s</a>' % (p, t) for p, t in NAV)
     return ('<header class="hd" id="hd"><div class="wrap hd-in">%s<nav class="nav" aria-label="주요 메뉴">%s</nav>'
-            '<div class="hd-r"><a class="btn btn-g btn-s hd-tk" href="/#price">AI 작성률 낮추기</a><a class="btn btn-p btn-s" href="/#tool" data-tool><span class="hl">무료 AI 작성률 검사</span><span class="hs">무료 검사</span></a>'
+            '<div class="hd-r"><a class="btn btn-g btn-s hd-tk" href="/#price">AI 말투 다듬기</a><a class="btn btn-p btn-s" href="/#tool" data-tool><span class="hl">무료 말투 검사</span><span class="hs">무료 검사</span></a>'
             '<button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mnav">%s</button></div></div></header>'
             '<nav class="mnav" id="mnav" aria-label="모바일 메뉴">%s<a href="/results/">실제 측정 결과</a><a href="/about/">회사 소개</a></nav>') % (
         logo(), nav, ico("menu"), mnav)
@@ -117,15 +118,16 @@ def header(path):
 
 def footer(tm=False, home=False):
     # 11.22 대표 '카피킬러 AI 작성률 낮추기 같은 검색어도 하단에 적혀 노출되게': 첫 화면 밖 쪽의 바닥글에는 검사기 이름 검색어로(첫 화면은 그대로 일반 말)
-    ck = ("/copykiller/", "표절 검사 AI 작성률") if home else ("/copykiller/", "카피킬러 AI 작성률 낮추기")
-    gk = ("/gptkiller/", "AI 탐지기 대비") if home else ("/gptkiller/", "GPT킬러 낮추기")
+    # 12.14 대표 '메인 검색이랑 색인 겹치면 안 돼': 바닥글 링크 글을 메인 검색어 대신 Humani 주제 말로(주소는 그대로)
+    ck = ("/copykiller/", "표절 검사 결과 대비")
+    gk = ("/gptkiller/", "AI 판정 결과 읽기")
     tt = ("/turnitin-plagiarism/", "유사도 검사 대비") if home else ("/turnitin-plagiarism/", "턴잇인 표절률 낮추기")   # 2026.11.25 19:37 더함(첫 화면은 검사기 이름 없이)
     cols = [
-        ("서비스", [("/humanize/", "휴머나이징 도구"), ("/ai-check/", "AI 작성률 무료 검사"), ("/pricing/", "요금 · 토큰 충전"), ("/results/", "실제 측정 결과"), ("/faq/", "자주 묻는 질문"), ("/" + TK.PATH, "레포트 · 자소서 말투 점검")]),   # 2026.12.12 도구 쪽 더함
-        ("많이 찾는 검색", [("/ai-humanizer/", "AI 휴머나이저"), ("/humanizing/", "AI 휴머나이징"), ("/lower-ai-rate/", "AI 작성률 낮추기"), ("/ai-plagiarism/", "AI 표절률 낮추기"), ck,
-                       ("/ai-bypass/", "AI 탐지 우회"), gk, ("/free/", "AI 휴머나이저 무료"), ("/best-ai-humanizer/", "AI 휴머나이징 사이트"),
-                       ("/gpt-plagiarism/", "GPT 표절률 낮추기"), ("/all-ai-plagiarism/", "모든 AI 표절률 낮추기"), ("/ai-detector/", "AI 탐지기 추천")]),  # 20:48 AI 탐지기 더함   # 2026.11.25 새 검색 쪽
-        ("용도별", [("/thesis/", "논문 AI 작성률 낮추기"), ("/report/", "레포트 AI 탐지"), ("/resume/", "자기소개서 AI 작성률"), ("/natural/", "AI 티 안 나게"), ("/ai-converter/", "AI 문장 변환기"), ("/guide/", "휴머나이징 가이드"),
+        ("서비스", [("/humanize/", "토큰 코드 사용"), ("/ai-check/", "무료 검사 하는 법"), ("/pricing/", "이용 요금"), ("/results/", "실제 측정 결과"), ("/faq/", "자주 묻는 질문"), ("/" + TK.PATH, "레포트 · 자소서 말투 점검")]),   # 2026.12.12 도구 쪽 더함
+        ("많이 찾는 주제", [("/ai-humanizer/", "말투 다듬기 원리"), ("/humanizing/", "문체 다듬기 과정"), ("/lower-ai-rate/", "AI 판정 문장 줄이기"), ("/ai-plagiarism/", "AI 글 표절 대비"), ck,
+                       ("/ai-bypass/", "AI 판정 대처법"), gk, ("/free/", "무료로 쓰는 법"), ("/best-ai-humanizer/", "말투 다듬기 서비스 고르기"),
+                       ("/gpt-plagiarism/", "GPT 표절률 낮추기"), ("/all-ai-plagiarism/", "AI 모델별 표절 대비"), ("/ai-detector/", "AI 판정 도구 고르기")]),  # 20:48 AI 탐지기 더함   # 2026.11.25 새 검색 쪽
+        ("용도별", [("/thesis/", "논문 말투 다듬기"), ("/report/", "레포트 말투 다듬기"), ("/resume/", "자기소개서 말투 다듬기"), ("/natural/", "자연스러운 문장 쓰기"), ("/ai-converter/", "문체 변환기 쓰기 전에"), ("/guide/", "말투 다듬기 가이드"),
                  ("/claude-plagiarism/", "클로드 표절률 낮추기"), ("/gemini-plagiarism/", "제미나이 표절률 낮추기"), ("/wrtn-plagiarism/", "뤼튼 AI 탐지 방어"), tt]),   # 2026.11.25 새 검색 쪽(바닥글 칸 수는 그대로)
         ("회사 · 정책", [("/about/", "회사 소개"), ("/terms/", "이용약관"), ("/privacy/", "개인정보처리방침"), ("mailto:" + BIZ["mail"], "문의 " + BIZ["mail"])]),
     ]
@@ -144,11 +146,11 @@ ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "alternate
        "parentOrganization": {"@type": "Organization", "name": BIZ["name"], "taxID": BIZ["no"], "url": "https://skkc.co.kr/"},
        "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": BIZ["mail"], "availableLanguage": ["ko"]},
        "address": {"@type": "PostalAddress", "streetAddress": "서부로 2066 성균관대학교 브릿지팩토리", "addressLocality": "수원시 장안구", "addressRegion": "경기도", "postalCode": "16419", "addressCountry": "KR"}}
-WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "alternateName": [BRAND_KO, BRAND_EN, BRAND + " AI 휴머나이저"], "url": SITE + "/", "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}}
-APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": BRAND + " AI 휴머나이저", "alternateName": [BRAND_KO, BRAND_EN], "url": SITE + "/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
-       "inLanguage": "ko-KR", "description": "한국어 AI 휴머나이징 전문 서비스. AI 탐지기가 감지하는 문장 패턴을 분석해 AI 작성 흔적이 있는 문장만 사람 문장으로 바꾸고, 원문의 의미는 지킨 채 같은 기준으로 AI 작성률을 다시 잽니다. AI 작성률 검사는 가입 없이 무료(20만 자).",
-       "featureList": ["AI 작성률 무료 검사(20만 자, 가입 없음)", "문장 단위 AI 검출 표시", "AI 휴머나이징(한국어 전용 엔진)", "한글 HWP · HWPX · 워드 DOCX · PDF 파일 지원", "말투 자동 맞춤(논문체 · 보고서체 · 자소서체)", "결과상세내역서 PDF"],
-       "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW", "lowPrice": "0", "highPrice": "69900", "offerCount": "5"}, "publisher": {"@id": SITE + "/#org"}}
+WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "alternateName": [BRAND_KO, BRAND_EN, BRAND + " AI 말투 다듬기"], "url": SITE + "/", "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}}
+APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": BRAND + " AI 말투 다듬기", "alternateName": [BRAND_KO, BRAND_EN], "url": SITE + "/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+       "inLanguage": "ko-KR", "description": "한국어 AI 말투 다듬기 서비스. AI 말투가 남은 문장을 찾아 사람 문체로 다듬고, 원문의 의미는 지킨 채 같은 기준으로 AI 작성률을 다시 잽니다. 검사는 가입 없이 무료(20만 자), 문서 1건 19,900원.",
+       "featureList": ["무료 검사(20만 자, 가입 없음)", "문장 단위 AI 말투 표시", "AI 말투 다듬기(한국어 전용 엔진)", "한글 HWP · HWPX · 워드 DOCX · PDF 파일 지원", "말투 맞춤(논문체 · 보고서체 · 자소서체)", "결과확인서 PDF"],
+       "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW", "lowPrice": "0", "highPrice": "19900", "offerCount": "2"}, "publisher": {"@id": SITE + "/#org"}}
 
 
 def ld_faq(faq):
@@ -162,7 +164,7 @@ def ld_crumbs(trail):
 
 
 def ld_howto(name, steps):
-    return {"@type": "HowTo", "name": name, "inLanguage": "ko-KR", "totalTime": "PT2M", "tool": {"@type": "HowToTool", "name": BRAND + " AI 휴머나이저"},
+    return {"@type": "HowTo", "name": name, "inLanguage": "ko-KR", "totalTime": "PT2M", "tool": {"@type": "HowToTool", "name": BRAND + " AI 말투 다듬기"},
             "step": [{"@type": "HowToStep", "position": i + 1, "name": a, "text": b, "url": SITE + "/#tool"} for i, (a, b) in enumerate(steps)]}
 
 
@@ -329,7 +331,8 @@ PAGES = []   # (path, title, desc, lastmod, priority)
 NOINDEX_1201 = {"ai-bypass/", "ai-check/", "ai-detector/", "ai-humanizer/", "ai-plagiarism/", "copykiller/", "gptkiller/", "free/", "best-ai-humanizer/",
                 "humanizing/", "humanize/", "lower-ai-rate/", "natural/", "report/", "thesis/", "resume/", "turnitin-plagiarism/",
                 "guide/gptkiller-tips/", "guide/copykiller-under-20/", "guide/chatgpt-tone/", "guide/thesis-checklist/", "guide/resume-ai/",
-                "guide/copykiller-ai-rate-0/", "guide/how-ai-detectors-work/", "guide/ai-patterns/"}
+                "guide/copykiller-ai-rate-0/", "guide/how-ai-detectors-work/", "guide/ai-patterns/",
+                "results/", "ai-converter/", "all-ai-plagiarism/"}   # 12.14 제목이 메인(한국휴머나이저 · 카피휴먼 · AIMarker) 검색어와 겹치는 쪽
 
 
 def page(path, title, desc, body, *, ld=None, tool=False, og=None, ptype="website", noindex=False, priority="0.7", lastmod=TODAY, extra_head="", tail=""):
@@ -507,7 +510,7 @@ def build_home():
     k = "hm"
     C = AH.COPY[k]
     ex = demo_json() + example_section()
-    body = AH.hero(k) + AH.how() + P.alarm_section(ico) + AH.price(k) + ex + AH.niche(k) + AH.faq(k) + AH.final(k) + AH.cfg_div(k) + P.search_chips(ico)
+    body = AH.hero(k) + AH.how(k) + P.alarm_section(ico) + AH.price(k) + ex + AH.niche(k) + AH.faq(k) + AH.final(k) + AH.cfg_div(k) + P.search_chips(ico)
     page("", C["title"], C["desc"], body, ld=[APP] + AH.ld(k), tool=False, priority="1.0", extra_head=AH.head_extra(k), tail=AH.tail_scripts(VER))
 
 
@@ -524,25 +527,31 @@ def build_humanize():
 
 def build_pricing():
     trail = [("요금", "pricing/")]
-    # 2026.12.01: 맨 위에 AI 작성률 자동 개선(문서 1건 19,900원 · 정가 39,000원), 아래에 예전 토큰 충전(여러 문서를 직접 다듬을 때)
-    body = ('<section class="ph ph-price"><div class="wrap">%s<h1 class="h1">Humani 요금</h1><p class="lead">문서 한 건을 통째로 맡길 때는 AI 작성률 자동 개선(문서 1건 19,900원), 여러 문서를 직접 다듬을 때는 토큰 충전을 쓰세요. AI 작성률 검사는 언제나 무료입니다.</p></div></section>'
-            + AH.price("hm") +
-            '<section class="sec-s sec-price"><div class="wrap"><h2 class="h2 center">여러 문서를 직접 다듬는다면, 토큰 충전</h2><p class="sub center">많이 충전할수록 토큰당 가격이 낮아집니다. 월 구독 없이 한 번 충전하고 쓴 만큼만, 남은 토큰은 기한 없이 쓸 수 있습니다.</p>%s<p class="price-note">결제는 운영사 성균관컨설팅 결제 페이지에서 가입 없이 이메일만 적고 합니다. 결제하면 보통 1분 안에 그 이메일로 16자리 토큰 코드가 갑니다.</p></div></section>') % (crumbs_html(trail), pricing_cards())
-    body += P.pricing_detail(ico)
-    body += MK.PRICING_MORE   # 11.23: 요금 쪽만의 구역(사이트마다 다른 글)
-    body += '<section class="sec alt"><div class="wrap-n"><h2 class="h2 center">결제 · 토큰 자주 묻는 질문</h2>%s</div></section>' % faq_html(P.PRICE_FAQ)
-    body += cta_band("먼저 무료로 검사해 보세요", "AI 작성률이 높게 나온 문장만 휴머나이징하면 토큰을 아낄 수 있습니다.")
-    page("pricing/", "요금 · AI 작성률 자동 개선 19,900원 · 토큰 충전 | Humani", "Humani 요금. AI 작성률 자동 개선은 문서 1건 19,900원(정가 39,000원, 20만 자까지)이고, 여러 문서를 직접 다듬을 때는 토큰을 충전해 쓴 만큼만 냅니다. 검사는 무료입니다.",
-         body, ld=[ld_offers(), ld_faq(P.PRICE_FAQ), ld_crumbs(trail)] + AH.ld("hm")[:1], priority="0.9", extra_head=AH.css_link("hm"))
+    # 2026.12.14 대표 '카피체크 자동 개선인데 왜 토큰이고 상품도 그렇지 … 형제들도 언매칭 아니야?': 요금 쪽은 AI 말투 다듬기(문서 1건 19,900원) 하나만.
+    #   예전 아래 칸 '여러 문서를 직접 다듬는다면, 토큰 충전'(pricing_cards) · P.pricing_detail · MK.PRICING_MORE · P.PRICE_FAQ 는 이 쪽에서 뺌(함수는 남김). 제목 · 설명은 메인 검색어 없이
+    body = ('<section class="ph ph-price"><div class="wrap">%s<h1 class="h1">Humani 요금</h1><p class="lead">검사는 언제나 무료이고, AI 말투 다듬기는 문서 1건 19,900원이에요(20만 자까지). 결제하면 바로 시작해 보통 5분 이내에 올린 것과 같은 형식의 파일로 드려요.</p></div></section>' % crumbs_html(trail)
+            + AH.price("hm") + AH.how("hm"))
+    body += '<section class="sec alt"><div class="wrap-n"><h2 class="h2 center">결제 · 이용 자주 묻는 질문</h2>%s</div></section>' % faq_html(AH.faq_items("hm"))
+    body += cta_band("먼저 무료로 검사해 보세요", "AI 작성률이 높게 나왔을 때만 결제하면 됩니다. 문서 1건, 20만 자까지 같은 값입니다.")
+    page("pricing/", "요금 · 문서 1건 19,900원, 검사는 무료 | Humani", "Humani 요금. 검사는 무료이고, AI 말투 다듬기는 문서 1건 19,900원(정가 39,000원, 20만 자까지)입니다. 결제하면 바로 시작해 같은 형식의 파일과 결과확인서(PDF)를 드립니다.",
+         body, ld=AH.ld("hm")[:1] + [ld_faq(AH.faq_items("hm")), ld_crumbs(trail)], priority="0.9", extra_head=AH.css_link("hm"))
+
+
+# 2026.12.14 자주 묻는 질문 쪽: 토큰 · 코드 이야기를 뺀 질문만(토큰 코드가 있는 손님 질문은 AH.faq_items 에 하나 남음). 제목 · 큰 제목에서 메인 검색어(AI 휴머나이저) 뺌
+FAQ_SKIP_W = ("토큰", "16자리", "코드는 언제", "충전")
+
+
+def faq_ok(q, a):
+    return not any(w in q + a for w in FAQ_SKIP_W)
 
 
 def build_faq():
     trail = [("자주 묻는 질문", "faq/")]
-    allq = P.HOME["faq"] + P.PRICE_FAQ + P.MORE_FAQ
-    body = '<section class="ph"><div class="wrap">%s<h1 class="h1">AI 휴머나이저 자주 묻는 질문</h1><p class="lead">AI 휴머나이저와 AI 작성률, 카피킬러 · GPT킬러, 결제와 토큰에 대해 자주 받는 질문을 모았습니다.</p></div></section>' % crumbs_html(trail)
+    allq = AH.faq_items("hm") + [x for x in P.HOME["faq"] + P.MORE_FAQ + P.PRICE_FAQ if faq_ok(*x)]
+    body = '<section class="ph"><div class="wrap">%s<h1 class="h1">Humani 자주 묻는 질문</h1><p class="lead">AI 말투 다듬기와 AI 작성률, 문서 1건 결제, 글 보관에 대해 자주 받는 질문을 모았습니다.</p></div></section>' % crumbs_html(trail)
     body += '<section class="sec-s"><div class="wrap-n">%s</div></section>' % faq_html(allq)
     body += cta_band()
-    page("faq/", "AI 휴머나이저 FAQ · 자주 묻는 질문 | Humani", "AI 휴머나이저 FAQ. 카피킬러 AI 작성률을 낮출 수 있는지, 어디까지 무료인지, 글이 저장되는지, 결제와 토큰 코드는 어떻게 되는지 자주 묻는 질문에 답해 드립니다.",
+    page("faq/", "자주 묻는 질문 · AI 말투 다듬기 FAQ | Humani", "Humani 자주 묻는 질문. 어디까지 무료인지, AI 말투 다듬기는 어떻게 진행되는지, 글이 저장되는지, 결제는 어떻게 하는지 답해 드립니다.",
          body, ld=[ld_faq(allq), ld_crumbs(trail)], priority="0.8")
 
 
@@ -553,7 +562,7 @@ def build_landings():
         body += demo_json()
         body += '<section class="sec-s"><div class="wrap-n">%s<div class="answer">%s</div><div class="prose">%s</div></div></section>' % (crumbs_html(trail), L["answer"], L["body"])
         body += ('<section class="sec alt" id="example"><div class="wrap"><div class="center"><p class="kick">%s실제 엔진으로 잰 결과</p><h2 class="h2">%s</h2><p class="sub">보라색은 AI로 검출된 문장, 초록색은 사람 문장으로 바꾼 곳입니다.</p></div>%s</div></section>') % (ico("eye"), L.get("cmp_h") or "휴머나이징 전과 후, 직접 비교해 보세요", compare_block())
-        body += P.how_section(ico)
+        body += AH.how("hm")   # 12.14 토큰 결제 흐름(P.how_section) 대신 문서 개선 흐름
         body += '<section class="sec"><div class="wrap-n"><h2 class="h2 center">%s 자주 묻는 질문</h2>%s<div class="rel"><h3>함께 보면 좋은 페이지</h3><div class="links">%s</div></div></div></section>' % (
             esc(L["crumb"]), faq_html(L["faq"]), "".join('<a href="/%s">%s</a>' % (u, t) for u, t in L["related"]))
         body += AH.price("hm")   # 2026.12.01(예전: 토큰 요금 price_section)
@@ -585,7 +594,7 @@ def results_table():
 def build_results():
     R = LP.RESULTS
     trail = [(R["crumb"], R["path"])]
-    body = hero_with_tool(R["eyebrow"], R["h1"], R["lead"], ["지어낸 후기 · 별점 없음", "같은 글은 같은 값", "Humani 판정 기준", "누구나 다시 측정 가능"], cls="hero lp-hero")
+    body = AH.land_hero("hm", R["eyebrow"], R["h1"], R["lead"])   # 12.14 토큰 도구(hero_with_tool) 대신 문서 개선 검사 칸
     body += demo_json()
     body += '<section class="sec-s"><div class="wrap">%s<div class="answer">%s</div><h2 class="h2">휴머나이징 전후 AI 작성률(실제 엔진 측정값)</h2>%s</div></section>' % (crumbs_html(trail), R["answer"], results_table())
     body += ('<section class="sec alt" id="example"><div class="wrap"><div class="center"><p class="kick">%s원문과 다듬은 글</p><h2 class="h2">어디가 어떻게 바뀌었는지 직접 보세요</h2><p class="sub">보라색은 AI로 검출된 문장, 초록색은 사람 문장으로 바꾼 곳입니다. 숫자와 이름, 인용은 그대로입니다.</p></div>%s</div></section>') % (ico("eye"), compare_block())
@@ -594,23 +603,23 @@ def build_results():
              '<h2>왜 후기 대신 측정값인가</h2><p>후기와 별점은 꾸며낼 수 있지만 측정값은 누구나 다시 재 볼 수 있습니다. 휴머나이는 지어낸 후기 · 별점 · 이용자 수를 싣지 않습니다.</p></div></section>')
     body += '<section class="sec"><div class="wrap-n"><h2 class="h2 center">실제 측정 결과 자주 묻는 질문</h2>%s<div class="rel"><h3>함께 보면 좋은 페이지</h3><div class="links">%s</div></div></div></section>' % (
         faq_html(R["faq"]), "".join('<a href="/%s">%s</a>' % (u, t) for u, t in R["related"]))
-    body += price_section()
-    body += cta_band("내 글도 직접 재 보세요", "가입 없이 무료로 AI 작성률을 검사하고, 휴머나이징 앞부분도 무료로 먼저 봅니다.")
+    body += AH.price("hm")   # 12.14 토큰 요금(price_section) 대신
+    body += cta_band("내 글도 직접 재 보세요", "가입 없이 무료로 AI 작성률을 검사하고, 결과를 본 뒤 필요할 때만 결제하세요.") + AH.cfg_div("hm")
     ds = {"@type": "Dataset", "name": "Humani AI 휴머나이징 전후 AI 작성률 실측", "description": fill(R["answer"]).replace("<b>", "").replace("</b>", ""), "inLanguage": "ko-KR",
           "creator": {"@id": SITE + "/#org"}, "license": SITE + "/terms/", "dateModified": DEMO.get("date", TODAY), "url": SITE + "/results/",
           "variableMeasured": ["AI 작성률(휴머나이징 전)", "AI 작성률(휴머나이징 뒤)", "AI 검출 문장 수", "바꾼 곳 수"]}
-    page(R["path"], R["title"], R["desc"], body, ld=[APP, ds, ld_faq(R["faq"]), ld_crumbs(trail)], tool=True, priority="0.8")
+    page(R["path"], R["title"], R["desc"], body, ld=[APP, ds, ld_faq(R["faq"]), ld_crumbs(trail)], tool=False, priority="0.8", extra_head=AH.css_link("hm"), tail=AH.tail_scripts(VER))
 
 
 def build_guides():
     trail0 = [("가이드", "guide/")]
     cards = "".join('<a class="gcard rv" href="/guide/%s/"><small>%s</small><h2>%s</h2><p>%s</p></a>' % (g["slug"], g["cat"], esc(g["h1"]), esc(g["desc"])) for g in G.GUIDES)
-    body = ('<section class="ph"><div class="wrap">%s<h1 class="h1">AI 작성률 낮추는 법 · 휴머나이징 가이드</h1><p class="lead">카피킬러 · GPT킬러가 무엇을 보고 AI 작성률을 매기는지, 어떻게 하면 AI 티가 나지 않는 글이 되는지 정리했습니다.</p></div></section>'
+    body = ('<section class="ph"><div class="wrap">%s<h1 class="h1">AI 말투 다듬는 법 · 말투 가이드</h1><p class="lead">검사기가 무엇을 보고 AI 작성률을 매기는지, 어떻게 하면 AI 말투가 남지 않는 글이 되는지 정리했습니다.</p></div></section>'
             '<section class="sec-s"><div class="wrap"><div class="gcards">%s</div></div></section>') % (crumbs_html(trail0), cards)
     body += MK.GUIDE_HUB   # 11.23: 가이드 모음 쪽만의 읽는 순서 · 쓰는 방식
     body += cta_band()
-    page("guide/", "AI 작성률 낮추는 법 · 휴머나이징 가이드 | Humani", "AI 작성률 낮추는 법을 정리한 휴머나이징 가이드. 카피킬러 AI 작성률 0%와 20% 미만, GPT킬러 안 걸리는 법, AI 탐지 원리, AI 패턴 제거, 챗GPT 티 안 나게 쓰는 법까지.",
-         body, ld=[ld_crumbs(trail0), {"@type": "CollectionPage", "name": BRAND + " 휴머나이징 가이드", "url": SITE + "/guide/", "inLanguage": "ko-KR"}], priority="0.8")
+    page("guide/", "AI 말투 다듬는 법 · 말투 가이드 | Humani", "AI 말투를 다듬는 법을 정리한 Humani 가이드. 검사 결과 20% 미만 만들기, 판정 결과 읽는 법, 검사기가 보는 신호, 말투 버릇 고치기까지.",   # 12.14 메인 검색어 뺌
+         body, ld=[ld_crumbs(trail0), {"@type": "CollectionPage", "name": BRAND + " 말투 가이드", "url": SITE + "/guide/", "inLanguage": "ko-KR"}], priority="0.8")
     for g in G.GUIDES:
         trail = [("가이드", "guide/"), (g["h1"], "guide/%s/" % g["slug"])]
         toc = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', g["body"])
@@ -645,14 +654,14 @@ def build_static():
 # ---------------- 검색 · AI 검색용 파일 ----------------
 def llms_txt(pages):
     L = ["# Humani (휴머나이) · Humani AI Humanizer", "",
-         "> 한국어 AI 휴머나이징 전문 서비스. AI 작성률은 낮추고, 원문의 의미는 그대로. AI 탐지기가 감지하는 문장 패턴을 분석해 AI 작성 흔적이 있는 문장만 사람 문장으로 바꾸고, 같은 기준으로 AI 작성률을 다시 잽니다. AI 작성률 검사는 가입 없이 무료(20만 자).", "",
+         "> 한국어 AI 말투 다듬기 서비스. AI 작성률은 낮추고, 원문의 의미는 그대로. AI 말투가 남은 문장을 찾아 사람 문체로 다듬고, 같은 기준으로 다시 잽니다.", "",
          "- 사이트: %s/" % SITE, "- 이름: Humani(휴머나이), 영문 Humani AI Humanizer", "- 운영: 성균관컨설팅(사업자등록번호 272-32-01885, 통신판매업 제2026-경기송탄-0622) · 문의 token@humanai.io.kr",
          "- 엔진: 같은 운영사 AIMarker의 검사 · 휴머나이징 엔진과 같은 버전(출시 전 교차 검증). 인간화는 생성 AI 없이 한국어 규칙 엔진(용언 사전 15,659개, 사람 글 약 10억 자)",
          "- 판정 기준(Humani 판정 기준): AI 작성률 20% 미만 안전 · 20~40% 고위험 · 40% 이상 부적합. 같은 글은 다시 검사해도 같은 값",
-         "- 요금: " + " · ".join("%s %d토큰 %s원" % (p["name"], p["tok"], "{:,}".format(p["price"])) for p in PACKS) + " · 월 구독 없음, 남은 토큰 기한 없음",
-         "- 토큰 단가: AI 작성률 검사 무료 · AI 휴머나이징 1,000자 6토큰(최소 3) · 무료 검사(요약) 0토큰",
-         "- 결제: 운영사 성균관컨설팅 결제 페이지(skkc.co.kr)에서 회원가입 없이 이메일만 적고 결제, 보통 1분 안에 16자리 토큰 코드 메일",
-         "- 실측 예시(%s, Humani 판정 기준, 한 번의 휴머나이징): %s" % (EX["EX_DATE"], EX["EX_LIST"]),
+         "- 요금: 검사 무료 · AI 말투 다듬기 문서 1건 19,900원(정가 39,000원, 20만 자까지, 부가세 포함, 월 구독 없음)",   # 12.14 토큰 대신
+         "- 받는 것: 올린 것과 같은 형식의 파일 · 결과확인서(PDF), 결제하면 바로 시작해 보통 5분 이내",
+         "- 결제: 운영사 성균관컨설팅 결제 페이지(skkc.co.kr)에서 회원가입 없이 이메일만 적고 결제, 결과 파일은 화면과 주문 이메일로",
+         "- 실측 예시(%s, Humani 판정 기준, 한 번의 개선): %s" % (EX["EX_DATE"], EX["EX_LIST"]),
          "- 상표: 카피킬러, GPT킬러 등은 각 권리자의 상표이며 Humani는 해당 서비스와 제휴 관계가 없습니다", "", "## 페이지", ""]
     for path, title, desc, lm, pr in pages:
         L.append("- [%s](%s/%s): %s" % (title.split(" | ")[0], SITE, path, desc))
@@ -663,7 +672,7 @@ def llms_full():
     def strip(s):
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fill(s))).strip()
     out = [llms_txt([]), "## 자주 묻는 질문", ""]
-    for q, a in P.HOME["faq"] + P.PRICE_FAQ + P.MORE_FAQ:
+    for q, a in AH.faq_items("hm") + [x for x in P.HOME["faq"] + P.MORE_FAQ if faq_ok(*x)]:   # 12.14
         out.append("### " + q + "\n" + strip(a) + "\n")
     for L in LP.LANDINGS:
         out.append("## " + L["crumb"] + " (" + SITE + "/" + L["path"] + ")\n" + strip(L["answer"]) + "\n\n" + strip(L["body"]) + "\n")
@@ -690,7 +699,7 @@ def build_seo():
     items = "".join("<item><title>%s</title><link>%s/guide/%s/</link><guid>%s/guide/%s/</guid><pubDate>%s</pubDate><description>%s</description></item>" % (
         esc(g["h1"]), SITE, g["slug"], SITE, g["slug"], datetime.datetime.strptime(g["date"], "%Y-%m-%d").strftime("%a, %d %b %Y 09:00:00 +0900"), esc(g["desc"])) for g in G.GUIDES)
     open(os.path.join(OUT, "rss.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>%s 가이드</title><link>%s/guide/</link><description>AI 작성률 낮추기와 AI 휴머나이징 가이드</description><language>ko</language>%s</channel></rss>' % (BRAND_FULL, SITE, items))
-    open(os.path.join(OUT, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps({"name": BRAND + " AI 휴머나이저", "short_name": BRAND, "description": TAGLINE, "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "lang": "ko",
+    open(os.path.join(OUT, "site.webmanifest"), "w", encoding="utf-8").write(json.dumps({"name": BRAND + " AI 말투 다듬기", "short_name": BRAND, "description": TAGLINE, "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "lang": "ko",
                                                                                          "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}, ensure_ascii=False))
     open(os.path.join(OUT, INDEXNOW_KEY + ".txt"), "w").write(INDEXNOW_KEY)
     for gf in GOOGLE_FILES:   # 구글 서치 콘솔 소유 확인 파일(지우지 말 것)
