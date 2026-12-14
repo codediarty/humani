@@ -148,7 +148,7 @@ ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "alternate
        "address": {"@type": "PostalAddress", "streetAddress": "서부로 2066 성균관대학교 브릿지팩토리", "addressLocality": "수원시 장안구", "addressRegion": "경기도", "postalCode": "16419", "addressCountry": "KR"}}
 WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "alternateName": [BRAND_KO, BRAND_EN, BRAND + " AI 말투 다듬기"], "url": SITE + "/", "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}}
 APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": BRAND + " AI 말투 다듬기", "alternateName": [BRAND_KO, BRAND_EN], "url": SITE + "/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
-       "inLanguage": "ko-KR", "description": "한국어 AI 말투 다듬기 서비스. AI 말투가 남은 문장을 찾아 사람 문체로 다듬고, 원문의 의미는 지킨 채 같은 기준으로 AI 작성률을 다시 잽니다. 검사는 가입 없이 무료(20만 자), 문서 1건 19,900원.",
+       "inLanguage": "ko-KR", "description": "한국어 AI 말투 다듬기 서비스. AI 말투가 남은 문장을 찾아 사람 문체로 다듬고, 원문의 의미는 지킨 채 같은 기준으로 AI 작성률을 다시 잽니다. 검사는 가입 없이 무료(20만 자), 문서 1건 39,000원.",
        "featureList": ["무료 검사(20만 자, 가입 없음)", "문장 단위 AI 말투 표시", "AI 말투 다듬기(한국어 전용 엔진)", "한글 HWP · HWPX · 워드 DOCX · PDF 파일 지원", "말투 맞춤(논문체 · 보고서체 · 자소서체)", "결과확인서 PDF"],
        "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW", "lowPrice": "0", "highPrice": "19900", "offerCount": "2"}, "publisher": {"@id": SITE + "/#org"}}
 
@@ -529,11 +529,11 @@ def build_pricing():
     trail = [("요금", "pricing/")]
     # 2026.12.14 대표 '카피체크 자동 개선인데 왜 토큰이고 상품도 그렇지 … 형제들도 언매칭 아니야?': 요금 쪽은 AI 말투 다듬기(문서 1건 19,900원) 하나만.
     #   예전 아래 칸 '여러 문서를 직접 다듬는다면, 토큰 충전'(pricing_cards) · P.pricing_detail · MK.PRICING_MORE · P.PRICE_FAQ 는 이 쪽에서 뺌(함수는 남김). 제목 · 설명은 메인 검색어 없이
-    body = ('<section class="ph ph-price"><div class="wrap">%s<h1 class="h1">Humani 요금</h1><p class="lead">검사는 언제나 무료이고, AI 말투 다듬기는 문서 1건 19,900원이에요(20만 자까지). 결제하면 바로 시작해 보통 5분 이내에 올린 것과 같은 형식의 파일로 드려요.</p></div></section>' % crumbs_html(trail)
+    body = ('<section class="ph ph-price"><div class="wrap">%s<h1 class="h1">Humani 요금</h1><p class="lead">검사는 언제나 무료이고, AI 말투 다듬기는 문서 1건 39,000원이에요(20만 자까지). 결제하면 바로 시작해 보통 5분 이내에 올린 것과 같은 형식의 파일로 드려요.</p></div></section>' % crumbs_html(trail)
             + AH.price("hm") + AH.how("hm"))
     body += '<section class="sec alt"><div class="wrap-n"><h2 class="h2 center">결제 · 이용 자주 묻는 질문</h2>%s</div></section>' % faq_html(AH.faq_items("hm"))
     body += cta_band("먼저 무료로 검사해 보세요", "AI 작성률이 높게 나왔을 때만 결제하면 됩니다. 문서 1건, 20만 자까지 같은 값입니다.")
-    page("pricing/", "요금 · 문서 1건 19,900원, 검사는 무료 | Humani", "Humani 요금. 검사는 무료이고, AI 말투 다듬기는 문서 1건 19,900원(정가 39,000원, 20만 자까지)입니다. 결제하면 바로 시작해 같은 형식의 파일과 결과확인서(PDF)를 드립니다.",
+    page("pricing/", "요금 · 문서 1건 39,000원, 검사는 무료 | Humani", "Humani 요금. 검사는 무료이고, AI 말투 다듬기는 문서 1건 39,000원(정가 300,000원, 20만 자까지)입니다. 결제하면 바로 시작해 같은 형식의 파일과 결과확인서(PDF)를 드립니다.",
          body, ld=AH.ld("hm")[:1] + [ld_faq(AH.faq_items("hm")), ld_crumbs(trail)], priority="0.9", extra_head=AH.css_link("hm"))
 
 
@@ -678,7 +678,7 @@ def llms_txt(pages):
          "- 사이트: %s/" % SITE, "- 이름: Humani(휴머나이), 영문 Humani AI Humanizer", "- 운영: 성균관컨설팅(사업자등록번호 272-32-01885, 통신판매업 제2026-경기송탄-0622) · 문의 token@humanai.io.kr",
          "- 엔진: 같은 운영사 AIMarker의 검사 · 휴머나이징 엔진과 같은 버전(출시 전 교차 검증). 인간화는 생성 AI 없이 한국어 규칙 엔진(용언 사전 15,659개, 사람 글 약 10억 자)",
          "- 판정 기준(Humani 판정 기준): AI 작성률 20% 미만 안전 · 20~40% 고위험 · 40% 이상 부적합. 같은 글은 다시 검사해도 같은 값",
-         "- 요금: 검사 무료 · AI 말투 다듬기 문서 1건 19,900원(정가 39,000원, 20만 자까지, 부가세 포함, 월 구독 없음)",   # 12.14 토큰 대신
+         "- 요금: 검사 무료 · AI 말투 다듬기 문서 1건 39,000원(정가 300,000원, 20만 자까지, 부가세 포함, 월 구독 없음)",   # 12.14 토큰 대신
          "- 받는 것: 올린 것과 같은 형식의 파일 · 결과확인서(PDF), 결제하면 바로 시작해 보통 5분 이내",
          "- 결제: 운영사 성균관컨설팅 결제 페이지(skkc.co.kr)에서 회원가입 없이 이메일만 적고 결제, 결과 파일은 화면과 주문 이메일로",
          "- 실측 예시(%s, Humani 판정 기준, 한 번의 개선): %s" % (EX["EX_DATE"], EX["EX_LIST"]),
