@@ -126,7 +126,7 @@ def footer(tm=False, home=False):
         ("서비스", [("/humanize/", "토큰 코드 사용"), ("/ai-check/", "무료 검사 하는 법"), ("/pricing/", "이용 요금"), ("/results/", "실제 측정 결과"), ("/faq/", "자주 묻는 질문"), ("/" + TK.PATH, "레포트 · 자소서 말투 점검")]),   # 2026.12.12 도구 쪽 더함
         ("많이 찾는 주제", [("/ai-humanizer/", "말투 다듬기 원리"), ("/humanizing/", "문체 다듬기 과정"), ("/lower-ai-rate/", "AI 판정 문장 줄이기"), ("/ai-plagiarism/", "AI 글 표절 대비"), ck,
                        ("/ai-bypass/", "AI 판정 대처법"), gk, ("/free/", "무료로 쓰는 법"), ("/best-ai-humanizer/", "말투 다듬기 서비스 고르기"),
-                       ("/gpt-plagiarism/", "GPT 표절률 낮추기"), ("/all-ai-plagiarism/", "AI 모델별 표절 대비"), ("/ai-detector/", "AI 판정 도구 고르기")]),  # 20:48 AI 탐지기 더함   # 2026.11.25 새 검색 쪽
+                       ("/gpt-plagiarism/", "GPT 표절률 낮추기"), ("/all-ai-plagiarism/", "AI 모델별 표절 대비"), ("/ai-detector/", "AI 판정 도구 고르기")] + ([] if home else [("/copykiller-ai-plagiarism/", "카피킬러 AI 표절률 낮추는 법")])),   # 12.14 17:40 대표(첫 화면은 검사기 이름 없이 그대로)  # 20:48 AI 탐지기 더함   # 2026.11.25 새 검색 쪽
         ("용도별", [("/thesis/", "논문 말투 다듬기"), ("/report/", "레포트 말투 다듬기"), ("/resume/", "자기소개서 말투 다듬기"), ("/natural/", "자연스러운 문장 쓰기"), ("/ai-converter/", "문체 변환기 쓰기 전에"), ("/guide/", "말투 다듬기 가이드"),
                  ("/claude-plagiarism/", "클로드 표절률 낮추기"), ("/gemini-plagiarism/", "제미나이 표절률 낮추기"), ("/wrtn-plagiarism/", "뤼튼 AI 탐지 방어"), tt]),   # 2026.11.25 새 검색 쪽(바닥글 칸 수는 그대로)
         ("회사 · 정책", [("/about/", "회사 소개"), ("/terms/", "이용약관"), ("/privacy/", "개인정보처리방침"), ("mailto:" + BIZ["mail"], "문의 " + BIZ["mail"])]),
@@ -150,7 +150,7 @@ WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "altern
 APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": BRAND + " AI 말투 다듬기", "alternateName": [BRAND_KO, BRAND_EN], "url": SITE + "/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
        "inLanguage": "ko-KR", "description": "한국어 AI 말투 다듬기 서비스. AI 말투가 남은 문장을 찾아 사람 문체로 다듬고, 원문의 의미는 지킨 채 같은 기준으로 AI 작성률을 다시 잽니다. 검사는 가입 없이 무료(20만 자), 문서 1건 39,000원.",
        "featureList": ["무료 검사(20만 자, 가입 없음)", "문장 단위 AI 말투 표시", "AI 말투 다듬기(한국어 전용 엔진)", "한글 HWP · HWPX · 워드 DOCX · PDF 파일 지원", "말투 맞춤(논문체 · 보고서체 · 자소서체)", "결과확인서 PDF"],
-       "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW", "lowPrice": "0", "highPrice": "19900", "offerCount": "2"}, "publisher": {"@id": SITE + "/#org"}}
+       "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW", "lowPrice": "0", "highPrice": "39000", "offerCount": "2"}, "publisher": {"@id": SITE + "/#org"}}
 
 
 def ld_faq(faq):
@@ -621,7 +621,8 @@ def build_results():
     page(R["path"], R["title"], R["desc"], body, ld=[APP, ds, ld_faq(R["faq"]), ld_crumbs(trail)], tool=False, priority="0.8", extra_head=AH.css_link("hm"), tail=AH.tail_scripts(VER))
 
 
-HUB_1214 = [("ai-tone/", "말투", "AI 말투 특징과 다듬는 순서", "문장 끝 반복 · 접속사 · 상투어처럼 AI 말투가 티 나는 곳 여섯 가지와 직접 다듬는 순서."),
+HUB_1214 = [("copykiller-ai-plagiarism/", "카피킬러", "카피킬러 AI 표절률 낮추는 법", "카피킬러 AI 표절률이 높게 나왔을 때 먼저 볼 말투 다섯 가지와 다듬는 여섯 단계."),   # 2026.12.14 17:40 대표
+            ("ai-tone/", "말투", "AI 말투 특징과 다듬는 순서", "문장 끝 반복 · 접속사 · 상투어처럼 AI 말투가 티 나는 곳 여섯 가지와 직접 다듬는 순서."),
             ("ai-style/", "문체", "AI 문체 특징과 다듬는 순서", "공식 같은 짜임 · 고른 문단 길이 · 개조식 남용 같은 AI 문체와 글 종류별로 다듬는 순서."),
             ("tone-check/", "도구", "레포트 · 자소서 말투 점검기", "구어체 · 문체 섞임 · 맞춤법을 이 브라우저 안에서 바로 찾아 줍니다."),
             ("gpt-plagiarism/", "모델별", "GPT로 쓴 글 다듬는 순서", "챗GPT로 쓴 글이 표절 검사에 걸리는 까닭과 걸린 문장만 다듬는 순서."),
