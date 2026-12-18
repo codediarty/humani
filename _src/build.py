@@ -36,7 +36,7 @@ BRAND_KO = "휴머나이"
 BRAND_FULL = "Humani(휴머나이)"
 BRAND_EN = "Humani AI Humanizer"
 TAGLINE = "한국어 AI 말투 다듬기 서비스"   # 12.14 메인 검색어(AI 휴머나이징) 대신(예전: 한국어 AI 휴머나이징 전문 서비스)
-VER = "20261205b"
+VER = "20261218n"   # 2026.12.18 밤 문서 50만 자 · PDF 끝까지 읽는 textin.js(예전 20261205b)
 TODAY = "2026-12-14"   # 12.14 토큰 판매 정리 · 메인과 겹치는 검색어 정리(예전 2026-12-01)
 # Humani 배포(AIMarker 서버 프로젝트, 엔진과 같은 버전). 비어 있으면 AIMarker 배포 주소(am.js 기본값)를 씀
 API = os.environ.get("HM_API", "https://script.google.com/macros/s/AKfycbwz6qZyFtTdlU9NT35b0kFxRSVgpSC1AdYyzd_5oB_9wvV7qgk3foWEftud5VoV5aZqXA/exec")
