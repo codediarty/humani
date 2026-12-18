@@ -505,7 +505,7 @@ def faq_block(faq, h="궁금한 점, 먼저 답해 드립니다", more=True):
 
 def build_home():
     """2026.12.01 첫 화면을 'AI 작성률 자동 개선'(19,900원, 정가 39,000원) 판매 화면으로: 무료 검사 → 블라인드 결과 → 결제 → 자동 개선 → 같은 형식 파일.
-    검사 칸 · 결과 · 결제 뒤 흐름은 assets/auto.js(카피클린과 같은 스크립트). 토큰 도구는 /humanize/(메일 단추 · ?pass= · #buy 는 그리로 넘김).
+    검사 칸 · 결과 · 결제 뒤 흐름은 assets/auto.js(카피클린과 같은 스크립트). 토큰 도구는 /humanize/(메일 버튼 · ?pass= · #buy 는 그리로 넘김).
     예전 첫 화면 구성(토큰 도구 · 기능 · 비교 표 · 쓰임 · 토큰 요금)은 git 기록과 P.HOME 에 그대로"""
     k = "hm"
     C = AH.COPY[k]
@@ -516,7 +516,7 @@ def build_home():
 
 def build_humanize():
     trail = [("휴머나이징 도구", "humanize/")]
-    body = hero_with_tool('<b>도구</b> AI 작성률 검사 · 휴머나이징', '<span class="u">AI 휴머나이징</span> 프로그램', '글을 붙여 넣거나 파일을 올리면 AI 작성률부터 무료로 보여 드립니다. 걸리는 문장은 휴머나이징으로 사람 문장으로 바꾸고, 같은 기준으로 다시 잽니다. 메일로 받은 토큰 코드 단추를 누르면 이 화면으로 와서 하던 글을 이어서 합니다.', cls="hero lp-hero")
+    body = hero_with_tool('<b>도구</b> AI 작성률 검사 · 휴머나이징', '<span class="u">AI 휴머나이징</span> 프로그램', '글을 붙여 넣거나 파일을 올리면 AI 작성률부터 무료로 보여 드립니다. 걸리는 문장은 휴머나이징으로 사람 문장으로 바꾸고, 같은 기준으로 다시 잽니다. 메일로 받은 토큰 코드 버튼을 누르면 이 화면으로 와서 하던 글을 이어서 합니다.', cls="hero lp-hero")
     body += demo_json() + example_section(cls="sec alt") + P.how_section(ico)
     body += '<section class="sec-s"><div class="wrap-n prose">%s</div></section>' % MK.HUMANIZE_BODY   # 11.23 3차: 도구 쪽만의 쓰는 법 · 질문
     body += '<section class="sec alt"><div class="wrap-n"><h2 class="h2 center">휴머나이징 도구 자주 묻는 질문</h2>%s</div></section>' % faq_html(MK.HUMANIZE_FAQ)
