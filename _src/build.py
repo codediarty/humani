@@ -132,7 +132,7 @@ def footer(tm=False, home=False):
         ("회사 · 정책", [("/about/", "회사 소개"), ("/terms/", "이용약관"), ("/privacy/", "개인정보처리방침"), ("mailto:" + BIZ["mail"], "문의 " + BIZ["mail"])]),
     ]
     c = "".join('<div><h2 class="ft-h">%s</h2><ul>%s</ul></div>' % (h, "".join('<li><a href="%s">%s</a></li>' % (u, t) for u, t in L)) for h, L in cols)
-    return ('<footer class="ft"><div class="wrap"><div class="ft-top"><div>%s<p>%s.<br>AI 작성률을 검사하고, 걸리는 문장만 사람 문장으로 바꿉니다.</p><p class="ft-pay">%s결제는 운영사 성균관컨설팅 결제 페이지에서 · 넣은 글은 저장하지 않습니다</p></div>%s</div>'
+    return ('<footer class="ft"><div class="wrap"><div class="ft-top"><div>%s<p>%s.<br>AI 작성률을 검사하고, 걸리는 문장만 사람 문장으로 바꿉니다.</p><p class="ft-pay">%s결제는 운영사 성균관컨설팅 결제 페이지에서 · 넣은 글은 자동 삭제됩니다</p></div>%s</div>'
             '<div class="ft-biz"><b>운영</b> %s · 대표 %s · 사업자등록번호 %s · 통신판매업 신고 %s<br>%s · %s<br>'
             '%sAI 작성률과 판정은 Humani 판정 기준으로 계산한 값입니다.<br>© 2026 %s. All rights reserved.</div></div></footer>'
             '<div class="mcta" id="mcta"><a class="btn btn-p" href="/#tool" data-tool>%s무료 검사</a><a class="btn btn-g" href="/pricing/">요금 보기</a></div>') % (
@@ -472,7 +472,7 @@ def visor():
 
 
 def hero_with_tool(eyebrow, h1, lead, pts=None, cls="hero", ex="#example"):
-    pts = pts or ["회원가입 없이 바로", "한글 · 워드 · PDF 그대로", "넣은 글은 저장하지 않음"]
+    pts = pts or ["회원가입 없이 바로", "한글 · 워드 · PDF 그대로", "문서 자동 삭제"]
     # 2026.11.25 18:32 대표 '메인화면이 밋밋 · 흰 바탕에 어울리는 고급스럽고 비싸 보이는 배경': 첫 화면(홈)만 정밀 다이얼(시계 베젤 같은 눈금 · 점 고리)이
     # 제목 뒤에서 아주 천천히 돌고, 빛 한 줄기가 테를 따라 돎. 뒤로 파랑 · 보라 · 하늘색 빛 번짐이 천천히 움직임(hm.css .hm-lux). 움직임 줄이기 설정이면 멈춤
     lux = ('<div class="hm-lux" aria-hidden="true"><i class="hm-glow g1"></i><i class="hm-glow g2"></i><i class="hm-glow g3"></i><svg class="hm-dial" viewBox="0 0 1000 1000" focusable="false"><defs><linearGradient id="hmArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d63ed" stop-opacity="0"/><stop offset=".55" stop-color="#1d63ed" stop-opacity=".95"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient><radialGradient id="hmDot"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8fb4ff"/><stop offset="1" stop-color="#1d63ed" stop-opacity="0"/></radialGradient></defs><g class="d1" fill="none"><circle cx="500" cy="500" r="492" stroke="#1d4ed8" stroke-opacity=".18"/><circle cx="500" cy="500" r="474" stroke="#1d4ed8" stroke-opacity=".26" stroke-width="14" stroke-dasharray="1.00 15.55"/><circle cx="500" cy="500" r="468" stroke="#1d4ed8" stroke-opacity=".34" stroke-width="26" stroke-dasharray="1.60 80.08"/><circle cx="500" cy="500" r="452" stroke="#1d4ed8" stroke-opacity=".16"/></g><g class="d2" fill="none"><circle cx="500" cy="500" r="404" stroke="#7c3aed" stroke-opacity=".3" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.01 35.25"/><circle cx="500" cy="500" r="386" stroke="#0ea5e9" stroke-opacity=".14"/><circle cx="500" cy="500" r="300" stroke="#1d4ed8" stroke-opacity=".08"/></g><g class="d3" fill="none"><circle cx="500" cy="500" r="492" stroke="url(#hmArc)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="432.8 2658.5"/><circle cx="992" cy="500" r="11" fill="url(#hmDot)" stroke="none"/></g><g class="d4" fill="none"><circle cx="500" cy="500" r="404" stroke="url(#hmArc)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="228.5 2310.0"/></g></svg></div>') if "home-hero" in cls else ""
