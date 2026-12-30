@@ -1,18 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url><loc>https://humanai.io.kr/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://humanai.io.kr/assets/img/og.jpg</image:loc></image:image></url>
-<url><loc>https://humanai.io.kr/pricing/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.9</priority><image:image><image:loc>https://humanai.io.kr/assets/img/og.jpg</image:loc></image:image></url>
-<url><loc>https://humanai.io.kr/faq/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://humanai.io.kr/gpt-plagiarism/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://humanai.io.kr/wrtn-plagiarism/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://humanai.io.kr/gemini-plagiarism/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://humanai.io.kr/claude-plagiarism/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://humanai.io.kr/ai-tone/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://humanai.io.kr/ai-style/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://humanai.io.kr/copykiller-ai-plagiarism/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://humanai.io.kr/guide/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://humanai.io.kr/about/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-<url><loc>https://humanai.io.kr/terms/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
-<url><loc>https://humanai.io.kr/privacy/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
-<url><loc>https://humanai.io.kr/tone-check/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://humanai.io.kr/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/how-it-works/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/pricing/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/safety/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/faq/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/about/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/jamsil/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/jamsil-first-date/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/romance-scam/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/dating-app-cost/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/first-message/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/guide/after-first-date/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/talk/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/when/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/terms/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/privacy/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/youth/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/support/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://humanai.io.kr/apply/</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>
