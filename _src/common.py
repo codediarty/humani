@@ -1,6 +1,6 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime
-SITE = "https://humanai.io.kr"; VER = "20261231e"; TODAY = "2026-12-30"
+SITE = "https://humanai.io.kr"; VER = "20261231f"; TODAY = "2026-12-30"
 MOD = {p: "2026-12-31" for p in ("/", "/pricing/", "/faq/", "/terms/", "/privacy/", "/apply/", "/guide/", "/how-it-works/", "/about/")}   # 글을 고친 쪽만 날짜를 올린다
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"

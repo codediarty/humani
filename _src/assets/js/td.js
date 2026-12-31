@@ -70,8 +70,8 @@
   /* 운영 화면에서 바꾸는 것(공지 한 줄 · 신청 멈춤)을 받아 오면서 이 페이지를 한 번 센다. 누구인지 알 수 있는 값은 보내지 않는다 */
   var ST = null, WQ = [], P = location.pathname, real = w.__hit || (/(^|\.)humanai\.io\.kr$/.test(location.hostname) && !navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|yeti|daumoa/i.test(navigator.userAgent || ''));
   TD.state = function (f) { if (ST) f(ST); else WQ.push(f); };
-  function got(s, save) { if (!s || s.apply === undefined) return; ST = { apply: s.apply, msg: s.msg, note: s.note, vt: s.vt }; if (save) try { sessionStorage.setItem('td_st', JSON.stringify(ST)); } catch (e) { /* 이번만 */ } bar(ST.note); WQ.splice(0).forEach(function (f) { f(ST); }); }
-  TD.state(function (s) { if (s.vt) [].forEach.call(d.querySelectorAll('[data-try]'), function (x) { x.hidden = false; }); });      // 가상 인물과 연습을 방문자에게도 열어 두었을 때만 보이는 안내
+  // [data-try] 는 가상 인물과 연습을 방문자에게도 열어 두었을 때만 보이는 안내. 받아 올 때마다 다시 맞춘다
+  function got(s, save) { if (!s || s.apply === undefined) return; ST = { apply: s.apply, msg: s.msg, note: s.note, vt: s.vt }; if (save) try { sessionStorage.setItem('td_st', JSON.stringify(ST)); } catch (e) { /* 이번만 */ } bar(ST.note); [].forEach.call(d.querySelectorAll('[data-try]'), function (x) { x.hidden = !s.vt; }); WQ.splice(0).forEach(function (f) { f(ST); }); }
   function bar(n) { var o = $('.nb'), h; if (o) o.remove(); if (!n || !n.t || !hd) return; h = d.createElement(n.u ? 'a' : 'p'); h.className = 'nb'; h.textContent = n.t; if (n.u && /^(\/(?!\/)|https:\/\/)/.test(n.u)) h.href = n.u; hd.parentNode.insertBefore(h, hd); }
   TD.ev = function (e) { if (!real) return; try { if (sessionStorage.getItem('td_' + e)) return; sessionStorage.setItem('td_' + e, '1'); fetch(TD.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'hit', e: e }), keepalive: true }).catch(function () { /* 넘어감 */ }); } catch (x) { /* 넘어감 */ } };
   try {
