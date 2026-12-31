@@ -50,7 +50,8 @@
   setInterval(pulse, 60000); d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible' && Date.now() - at > 30000) pulse(); });
 
   /* ── 틀 ── */
-  var TABS = [['home', '홈', 'house'], ['members', '회원', 'users'], ['review', '심사', 'badge-check'], ['round', '회차', 'calendar-days'], ['pay', '결제', 'credit-card', 1], ['asks', '문의', 'inbox'], ['mail', '메일', 'mail', 1], ['set', '설정', 'settings']], NAME = { home: '홈', members: '회원', review: '프로필 심사', round: '회차와 매칭', pay: '결제', asks: '문의와 신고', mail: '안내 메일', set: '설정' };
+  var TABS = [['home', '홈', 'house'], ['members', '회원', 'users'], ['review', '심사', 'badge-check'], ['round', '회차', 'calendar-days'], ['match', '매칭', 'heart-handshake'], ['pay', '결제', 'credit-card', 1], ['asks', '문의', 'inbox'], ['mail', '메일', 'mail', 1], ['set', '설정', 'settings']], NAME = { home: '홈', members: '회원', review: '프로필 심사', round: '회차', match: '매칭', pay: '결제', asks: '문의와 신고', mail: '안내 메일', set: '설정' };
+  var MORE = ['round', 'match', 'pay', 'mail', 'set'];
   AD.own = function () { return AD.H.me.r === 'owner'; };
   AD.todo = function () { var H = AD.H, f = function (L) { return L.filter(function (x) { return x.st === 'NEW'; }).length; }; return { review: H.users.filter(function (u) { return u.pst === 'WAIT' && u.st !== 'SUSPENDED'; }).length, ask: f(H.asks), rep: f(H.reports), asks: f(H.asks) + f(H.reports), pay: H.orders.filter(function (o) { return o.st === 'REFUND_PENDING' || o.st === 'REVIEW'; }).length }; };
   function tabs() { return TABS.filter(function (t) { return !t[3] || AD.own(); }); }
@@ -61,7 +62,7 @@
       '<nav class="bt" aria-label="운영 메뉴">' + TABS.filter(function (t) { return phone.indexOf(t[0]) >= 0; }).map(function (t) { return '<a href="#' + t[0] + '" data-tab="' + t[0] + '">' + ic(t[2]) + '<span>' + t[1] + '</span><i hidden></i></a>'; }).join('') + '<button type="button" data-do="more" data-tab="more">' + ic('ellipsis') + '<span>더 보기</span><i hidden></i></button></nav></div>';
   }
   function nav() {
-    var n = AD.todo(), H = AD.H, late_ = H.tick && AD.now() - H.tick > 25 * 6e4; $$('[data-tab]').forEach(function (a) { var t = a.dataset.tab, on = t === AD.tab || (t === 'more' && ['round', 'pay', 'mail', 'set'].indexOf(AD.tab) >= 0), c = t === 'more' ? n.pay : n[t] || 0, i = $('i', a); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); i.hidden = !c; i.textContent = c > 99 ? '99+' : c; });
+    var n = AD.todo(), H = AD.H, late_ = H.tick && AD.now() - H.tick > 25 * 6e4; $$('[data-tab]').forEach(function (a) { var t = a.dataset.tab, on = t === AD.tab || (t === 'more' && MORE.indexOf(AD.tab) >= 0), c = t === 'more' ? n.pay : n[t] || 0, i = $('i', a); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); i.hidden = !c; i.textContent = c > 99 ? '99+' : c; });
     $('#sv').innerHTML = '<b class="dot ' + (late_ || !H.tick ? 'warn' : 'ok') + '"></b>' + (H.tick ? (late_ ? '예약 작업이 ' + AD.ago(H.tick) + '에 멈췄어요' : '서버가 잘 돌고 있어요') : '예약 작업을 기다리는 중') + '<small>' + AD.hm(H.now) + ' 기준, 서버 ' + E(H.v) + '</small>';
     d.title = (n.review + n.asks + n.pay ? '(' + (n.review + n.asks + n.pay) + ') ' : '') + NAME[AD.tab] + ' | 틴디 운영';
   }
@@ -75,10 +76,11 @@
   AD.act('reload', function () { AD.load(!!AD.H).catch(AD.no); });
   AD.act('go', function (b) { shut(); AD.go(b.dataset.to, b.dataset.st ? JSON.parse(b.dataset.st) : null); });
   AD.act('out', function () { keep(null); AD.H = null; AD.demo = 0; shut(); login(); });
-  AD.act('more', function () { var n = AD.todo(); AD.open('<h2>더 보기</h2><nav class="mo">' + tabs().filter(function (t) { return ['round', 'pay', 'mail', 'set'].indexOf(t[0]) >= 0; }).map(function (t) { return '<button type="button" data-do="go" data-to="' + t[0] + '">' + ic(t[2]) + '<span>' + NAME[t[0]] + '</span>' + (n[t[0]] ? '<i>' + n[t[0]] + '</i>' : '') + ic('chevron-right') + '</button>'; }).join('') + '<a href="/" target="_blank" rel="noopener">' + ic('external-link') + '<span>사이트 보기</span></a><button type="button" data-do="out">' + ic('log-out') + '<span>나가기</span></button></nav>', 'low'); });
+  AD.act('more', function () { var n = AD.todo(); AD.open('<h2>더 보기</h2><nav class="mo">' + tabs().filter(function (t) { return MORE.indexOf(t[0]) >= 0; }).map(function (t) { return '<button type="button" data-do="go" data-to="' + t[0] + '">' + ic(t[2]) + '<span>' + NAME[t[0]] + '</span>' + (n[t[0]] ? '<i>' + n[t[0]] + '</i>' : '') + ic('chevron-right') + '</button>'; }).join('') + '<a href="/" target="_blank" rel="noopener">' + ic('external-link') + '<span>사이트 보기</span></a><button type="button" data-do="out">' + ic('log-out') + '<span>나가기</span></button></nav>', 'low'); });
 
   /* ── 창 ── */
   function dlg(cls, html) { var x = d.createElement('dialog'); x.className = cls; x.innerHTML = html; d.body.appendChild(x); x.addEventListener('close', function () { x.remove(); setTimeout(late, 50); }); x.addEventListener('click', function (e) { if (e.target === x) x.close(''); }); x.showModal(); return x; }
+  AD.dlg = dlg;
   function shut() { $$('dialog[open]').forEach(function (x) { x.close(''); }); } AD.shut = shut;
   /** 옆에서 나오는 자세히 창. 열려 있으면 내용만 바꾼다 */
   AD.open = function (html, cls) { var x = $('dialog.drw[open]'); if (!x) x = dlg('drw' + (cls ? ' ' + cls : ''), '<button type="button" class="ib cl" data-do="shut" aria-label="닫기">' + ic('x') + '</button><div class="drw-i"></div>'); var i = $('.drw-i', x); i.innerHTML = html; i.scrollTop = 0; return i; };
