@@ -1,6 +1,6 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime
-SITE = "https://humanai.io.kr"; VER = "20261231f"; TODAY = "2026-12-30"
+SITE = "https://humanai.io.kr"; VER = "20261231g"; TODAY = "2026-12-30"
 MOD = {p: "2026-12-31" for p in ("/", "/pricing/", "/faq/", "/terms/", "/privacy/", "/apply/", "/guide/", "/how-it-works/", "/about/")}   # 글을 고친 쪽만 날짜를 올린다
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
@@ -27,7 +27,7 @@ def header(path):
     return ('<a class="skip" href="#main">본문 바로가기</a><header class="hd" id="hd"><div class="wrap hd-in"><a class="logo" href="/" aria-label="틴디 Tindy 첫 화면"><img src="/assets/img/wordmark.svg" width="104" height="40" alt="틴디 Tindy"></a>'
             '<nav class="nav" aria-label="주요 메뉴">%s</nav><div class="hd-r"><a class="hd-my" href="/app/" rel="nofollow">내 신청</a><a class="hd-cta" href="/apply/">신청하기</a>'
             '<button class="mb" type="button" id="mb" aria-expanded="false" aria-controls="mm" aria-label="메뉴 열기">%s</button></div></div></header>'
-            '<nav class="mm" id="mm" aria-label="휴대폰 메뉴">%s<a href="/faq/">자주 묻는 질문</a><a href="/app/" rel="nofollow">내 신청 보기</a><a class="btn" href="/apply/">1회차 신청하기</a></nav>') % (links, ico("menu"), links)
+            '<nav class="mm" id="mm" aria-label="휴대폰 메뉴">%s<a href="/faq/">자주 묻는 질문</a><a href="/app/" rel="nofollow">내 신청 보기</a><a class="btn" href="/apply/">무료로 소개받기</a></nav>') % (links, ico("menu"), links)
 def footer():
     c = [("서비스", [("/how-it-works/", "이용 방법"), ("/pricing/", "요금과 취소"), ("/safety/", "안전 안내"), ("/jamsil/", "잠실 소개팅"), ("/faq/", "자주 묻는 질문")]),
          ("가입 없이 쓰기", [("/talk/", "소개팅 대화 주제 카드"), ("/when/", "약속 시간 맞추기"), ("/guide/after-first-date/", "애프터 카톡 문구"), ("/guide/", "소개팅 가이드")]),
@@ -56,12 +56,12 @@ def page(path, title, desc, body, ld=None, noindex=False, js=(), css=(), og=None
          '<link rel="stylesheet" href="/assets/css/font.css?v=%s"><link rel="stylesheet" href="/assets/css/td.css?v=%s">' % (VER, VER)] + ['<link rel="stylesheet" href="/assets/css/%s?v=%s">' % (c, VER) for c in css]
     if not noindex: m.append('<script type="application/ld+json">%s</script>' % json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     s = "".join('<script src="/assets/js/%s?v=%s" defer></script>' % (j, VER) for j in ("td.js",) + tuple(js))
-    dk = '<div class="dock" id="dock"><a class="btn" href="/apply/">1회차 신청하기</a></div>' if dock and not app else ""
+    dk = '<div class="dock" id="dock"><a class="btn" href="/apply/">무료로 소개받기</a></div>' if dock and not app else ""
     return '<!doctype html><html lang="ko"><head>%s%s</head><body%s>%s<main id="main">%s</main>%s%s%s</body></html>' % ("".join(m), head, ' class="is-app"' if app else "", "" if app == "bare" else header(path), body, "" if app else footer(), dk, s)
 
 def article(path, name, h1, ans, toc, body, side=None, meta="", parent=None, nxt=(), src=""):
     bc = '<nav class="bc" aria-label="현재 위치"><a href="/">틴디</a>%s<span>%s</span></nav>' % ('<span><a href="%s">%s</a></span>' % parent if parent else "", name)
-    side = side or ("되는 시간만 골라 두세요", "잠실역 1회차 신청을 받고 있어요. 첫 두 회차는 모두 무료예요.", "1회차 신청하기", "/apply/")
+    side = side or ("되는 시간만 골라 두세요", "잠실역 1회차 신청을 받고 있어요. 첫 두 회차는 모두 무료예요.", "무료로 소개받기", "/apply/")
     n = '<div class="next">%s</div>' % "".join('<a href="%s">%s<small>%s</small></a>' % x for x in nxt) if nxt else ""
     return ('<div class="pg"><div class="wrap"><div class="pg-n"><article>%s<h1>%s</h1><p class="ans">%s</p>%s<div class="ar">%s</div>%s%s</article><aside class="side"><div class="box"><b>%s</b><p>%s</p><a class="btn s full" href="%s">%s</a></div>%s</aside></div></div></div>') % (
         bc, h1, ans, '<p class="meta">%s</p>' % meta if meta else "", body, n, '<div class="src"><b>참고한 자료</b><br>%s</div>' % src if src else "", side[0], side[1], side[3], side[2], '<nav class="toc" aria-label="이 글의 차례">%s</nav>' % "".join('<a href="#%s">%s</a>' % t for t in toc) if toc else "")
