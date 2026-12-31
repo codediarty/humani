@@ -47,7 +47,6 @@
   function jobs() {
     var H = AD.H, L = [], open = function (A) { return A.filter(function (x) { return x.st === 'NEW'; }); }, old = function (A, k) { return A.length ? AD.ago(Math.min.apply(0, A.map(function (x) { return x[k || 'at'] || x.at; }))) : ''; };
     var rp = open(H.reports), ak = open(H.asks), wt = H.users.filter(function (u) { return u.pst === 'WAIT' && u.st !== 'SUSPENDED'; }), rv = H.orders.filter(function (o) { return o.st === 'REVIEW'; }), rf = H.orders.filter(function (o) { return o.st === 'REFUND_PENDING'; });
-    var w8 = H.cfg.idv ? 0 : H.invs.filter(function (v) { return v.st === 'AWAITING_ID'; }).length; if (w8) L.push(['heart-handshake', '질문 카드로 이야기하는 두 분 ' + n(w8) + '쌍', '본인인증을 연결하면 직접 글을 쓰는 대화가 바로 열리고 알림이 가요', '연결하러 가기', 'set', '{"at":"idvc"}', 'bad']);
     if (rp.length) L.push(['flag', '신고 ' + rp.length + '건', '가장 오래된 신고가 ' + old(rp) + '에 들어왔어요', '확인하기', 'asks', '{"box":"rep"}', 'bad']);
     if (rf.length) L.push(['undo-2', '환불할 결제 ' + rf.length + '건', '영업일 3일 안에 아임웹에서 취소해 주세요', '환불하러 가기', 'pay', '', 'bad']);
     if (rv.length) L.push(['credit-card', '금액이 다른 결제 ' + rv.length + '건', '인정할지 환불할지 정해 주세요', '정하기', 'pay', '', 'bad']);
@@ -58,8 +57,8 @@
   }
   /** 남은 준비. 앞이 끝나지 않아도 나머지를 먼저 할 수 있지만, 권하는 차례대로 번호를 붙인다 */
   function road() {
-    var H = AD.H, K = H.cfg.idv, st = [H.cfg.apply, H.cfg.stage >= 2, K, H.cfg.prem], T = [['가입 받기', H.cfg.apply ? '받고 있어요' : '지금은 멈춰 있어요', 'set', '설정에서 켜기'], ['소개와 대화방', H.cfg.stage >= 2 ? '전국에서 열려 있어요. 서로 좋다고 하면 대화방이 바로 열려요' : '지금은 쉬고 있어요', 'match', '여는 곳으로'], ['본인인증 연결', K ? '연결됐어요. 대화방에서 직접 글을 쓸 수 있어요' : '지금은 질문 카드로 이야기해요. 다날에서 받은 값 두 개를 넣으면 직접 쓰는 대화가 열려요', 'set', '연결하러 가기'], ['프리미엄 팔기', H.cfg.prem ? '팔고 있어요' : K ? '꺼 두었어요. 지금은 모두 무료예요' : '본인인증이 연결되면 저절로 시작해요. 그때까지는 모두 무료예요', 'pay', '결제 화면으로']], cur = st.findIndex(function (x) { return !x; });
-    return cur < 0 ? '' : '<section class="pn"><div class="ph"><h2>남은 준비</h2></div><ol class="rd">' + T.map(function (t, i) { var ok = !!st[i], now = i === cur; return '<li class="' + (ok ? 'ok' : now ? 'now' : '') + '"><i>' + (ok ? ic('check') : i + 1) + '</i><b>' + t[0] + '</b><p>' + t[1] + '</p>' + (now && AD.own() ? '<button type="button" class="tx" data-do="go" data-to="' + t[2] + '"' + (i === 2 ? ' data-st="{&quot;at&quot;:&quot;idvc&quot;}"' : '') + '>' + t[3] + '</button>' : '') + '</li>'; }).join('') + '</ol></section>';
+    var H = AD.H, st = [H.cfg.apply, H.cfg.stage >= 2, H.cfg.prem], T = [['가입 받기', H.cfg.apply ? '받고 있어요' : '지금은 멈춰 있어요', 'set', '설정에서 켜기'], ['소개와 대화방', H.cfg.stage >= 2 ? '전국에서 열려 있어요. 서로 좋다고 하면 대화방이 바로 열려요' : '지금은 쉬고 있어요', 'match', '여는 곳으로'], ['프리미엄 팔기', H.cfg.prem ? '팔고 있어요' : '꺼 두었어요. 지금은 모두 무료예요', 'pay', '결제 화면으로']], cur = st.findIndex(function (x) { return !x; });
+    return cur < 0 ? '' : '<section class="pn"><div class="ph"><h2>남은 준비</h2></div><ol class="rd">' + T.map(function (t, i) { var ok = !!st[i], now = i === cur; return '<li class="' + (ok ? 'ok' : now ? 'now' : '') + '"><i>' + (ok ? ic('check') : i + 1) + '</i><b>' + t[0] + '</b><p>' + t[1] + '</p>' + (now && AD.own() ? '<button type="button" class="tx" data-do="go" data-to="' + t[2] + '"' + '>' + t[3] + '</button>' : '') + '</li>'; }).join('') + '</ol></section>';
   }
   /** 매칭이 열린 뒤: 관심에서 대화까지 */
   AD.flow = function (days) { var from = AD.now() - days * D, L = AD.H.invs.filter(function (v) { return v.pAt > from; }), k = function (f) { return L.filter(f).length; }; return [['보낸 관심', L.length], ['서로 좋아서 열린 대화방', k(function (v) { return v.aAt; })], ['서로 이야기한 대화방', k(function (v) { return v.rp === 3; })]]; };

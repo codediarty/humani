@@ -1,7 +1,7 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime, os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = json.load(open(os.path.join(HERE0, "kind.json"), encoding="utf8")); CH = K["ch"]      # 캐릭터 · 나이대 · 지역 · 취향 목록(shared/kind.py 가 만든다)
-SITE = "https://humanai.io.kr"; VER = "20261231t"; TODAY = "2026-12-31"
+SITE = "https://humanai.io.kr"; VER = "20261231u"; TODAY = "2026-12-31"
 MOD = {p: "2026-12-30" for p in ("/talk/", "/guide/first-message/", "/guide/after-first-date/")}   # 이번에 글을 고치지 않은 쪽
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
@@ -20,7 +20,7 @@ NAV = [("/how-it-works/", "매칭 이용 방법"), ("/match/", "케미 테스트
 def img(n, w=150, alt="", lazy=True): return '<img src="/assets/img/%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (n, w, w, esc(alt), ' loading="lazy"' if lazy else "")
 
 def ch(k, w=200, smile=False, lazy=True, alt=""): return '<img src="/assets/ch/%s%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (k, "_h" if smile else "", w, w, esc(alt), ' loading="lazy"' if lazy else "")
-PRE = '<p class="pre" data-soon>지금은 질문 카드로 먼저 대화해요. 직접 글을 쓰는 대화는 본인인증 준비를 마치는 대로 열려요.</p>'
+PRE = '<p class="pre" data-soon>지금은 질문 카드로 먼저 대화해요. 직접 글을 쓰는 대화는 준비를 마치는 대로 열려요.</p>'
 def header(path):
     cur = lambda u: ' aria-current="page"' if (path == u or (u == "/guide/" and path.startswith("/guide/"))) else ""
     links = "".join('<a href="%s"%s>%s</a>' % (u, cur(u), t) for u, t in NAV)
