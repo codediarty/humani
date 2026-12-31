@@ -15,7 +15,7 @@
   if (dk) { var dd = function () { var y = w.scrollY, h = innerHeight, f = ft ? ft.getBoundingClientRect().top : 1e9; dk.classList.toggle('on', y > h * .9 && f > h - 40); }; w.addEventListener('scroll', dd, { passive: true }); dd(); }
 
   /* ── 서버 ── */
-  var TD = w.TD = { api: "__API__", days: '월화수목금토일', bands: ['점심', '오후', '저녁'] };
+  var TD = w.TD = { api: "__API__" };
   TD.get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   TD.set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* 저장이 막힌 브라우저 */ } };
   TD.call = function (b, ms) {
@@ -25,17 +25,8 @@
   };
   TD.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   TD.copy = function (t) { var f = function () { var a = d.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; d.body.appendChild(a); a.select(); try { d.execCommand('copy'); } catch (e) { /* 못 함 */ } a.remove(); }; return navigator.clipboard && w.isSecureContext ? navigator.clipboard.writeText(t).catch(f) : Promise.resolve(f()); };
+  TD.buzz = function (p) { var n = navigator; try { if (n.vibrate && (!n.userActivation || n.userActivation.hasBeenActive)) n.vibrate(p); } catch (e) { /* 없어도 됨 */ } };
   TD.toast = function (t) { var o = $('#toast'); if (!o) { o = d.createElement('div'); o.id = 'toast'; o.setAttribute('role', 'status'); o.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#16141b;color:#fff;padding:13px 20px;border-radius:14px;font-size:15.5px;font-weight:600;z-index:99;width:max-content;max-width:calc(100vw - 36px);line-height:1.5;text-align:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)'; d.body.appendChild(o); } o.textContent = t; o.hidden = false; clearTimeout(o._t); o._t = setTimeout(function () { o.hidden = true; }, 3400); };
-  /* 요일 × 시간대 21칸: 번호 = 요일(월 0) × 3 + 시간대 */
-  TD.name = function (i) { return TD.days.charAt(Math.floor(i / 3)) + ' ' + TD.bands[i % 3]; };
-  TD.names = function (p, n) { var a = []; for (var i = 0; i < 21; i++) if (p.charAt(i) === '1') a.push(TD.name(i)); return n && a.length > n ? a.slice(0, n).join(', ') + ' 외 ' + (a.length - n) + '칸' : a.join(', '); };
-  TD.grid = function (el, val, fn) {
-    var p = /^[01]{21}$/.test(val || '') ? val.split('') : '000000000000000000000'.split(''), B = [].slice.call(el.querySelectorAll('button[data-i]'));
-    var paint = function () { B.forEach(function (b) { b.setAttribute('aria-pressed', p[+b.dataset.i] === '1'); }); };
-    el.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (!b) return; var i = +b.dataset.i; p[i] = p[i] === '1' ? '0' : '1'; paint(); fn(p.join(''), b, i); });
-    el.addEventListener('keydown', function (e) { var b = e.target.closest('button[data-i]'), k = { ArrowLeft: -3, ArrowRight: 3, ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!b || !k) return; var i = +b.dataset.i, n = i + k; if (n < 0 || n > 20 || (Math.abs(k) === 1 && Math.floor(n / 3) !== Math.floor(i / 3))) return; e.preventDefault(); var t = el.querySelector('[data-i="' + n + '"]'); if (t) t.focus(); });
-    paint(); return { get: function () { return p.join(''); } };
-  };
   /* 자동 신청을 막는 작은 계산: SHA-256(글|메일|때|번호)의 앞 네 자리가 0 이 될 때까지 */
   TD.pow = function (a, email) {
     var ts = Date.now(), pre = a + '|' + email + '|' + ts + '|';
@@ -71,7 +62,7 @@
   var ST = null, WQ = [], P = location.pathname, real = w.__hit || (/(^|\.)humanai\.io\.kr$/.test(location.hostname) && !navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|yeti|daumoa/i.test(navigator.userAgent || ''));
   TD.state = function (f) { if (ST) f(ST); else WQ.push(f); };
   // [data-try] 는 가상 인물과 연습을 방문자에게도 열어 두었을 때만 보이는 안내. 받아 올 때마다 다시 맞춘다
-  function got(s, save) { if (!s || s.apply === undefined) return; ST = { apply: s.apply, msg: s.msg, note: s.note, vt: s.vt }; if (save) try { sessionStorage.setItem('td_st', JSON.stringify(ST)); } catch (e) { /* 이번만 */ } bar(ST.note); [].forEach.call(d.querySelectorAll('[data-try]'), function (x) { x.hidden = !s.vt; }); WQ.splice(0).forEach(function (f) { f(ST); }); }
+  function got(s, save) { if (!s || s.apply === undefined) return; ST = { apply: s.apply, msg: s.msg, note: s.note, vt: s.vt, stage: s.stage || 0 }; if (save) try { sessionStorage.setItem('td_st', JSON.stringify(ST)); } catch (e) { /* 이번만 */ } bar(ST.note); [].forEach.call(d.querySelectorAll('[data-try]'), function (x) { x.hidden = !s.vt; }); [].forEach.call(d.querySelectorAll('[data-pre]'), function (x) { x.hidden = s.stage >= 2; }); WQ.splice(0).forEach(function (f) { f(ST); }); }
   function bar(n) { var o = $('.nb'), h; if (o) o.remove(); if (!n || !n.t || !hd) return; h = d.createElement(n.u ? 'a' : 'p'); h.className = 'nb'; h.textContent = n.t; if (n.u && /^(\/(?!\/)|https:\/\/)/.test(n.u)) h.href = n.u; hd.parentNode.insertBefore(h, hd); }
   TD.ev = function (e) { if (!real) return; try { if (sessionStorage.getItem('td_' + e)) return; sessionStorage.setItem('td_' + e, '1'); fetch(TD.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'hit', e: e }), keepalive: true }).catch(function () { /* 넘어감 */ }); } catch (x) { /* 넘어감 */ } };
   try {

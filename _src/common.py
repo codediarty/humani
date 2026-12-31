@@ -1,42 +1,42 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
-import html, json, re, datetime
-SITE = "https://humanai.io.kr"; VER = "20261231g"; TODAY = "2026-12-30"
-MOD = {p: "2026-12-31" for p in ("/", "/pricing/", "/faq/", "/terms/", "/privacy/", "/apply/", "/guide/", "/how-it-works/", "/about/")}   # 글을 고친 쪽만 날짜를 올린다
+import html, json, re, datetime, os, sys
+HERE0 = os.path.dirname(os.path.abspath(__file__)); K = json.load(open(os.path.join(HERE0, "kind.json"), encoding="utf8")); CH = K["ch"]      # 캐릭터 · 나이대 · 지역 · 취향 목록(shared/kind.py 가 만든다)
+SITE = "https://humanai.io.kr"; VER = "20261231n"; TODAY = "2026-12-31"
+MOD = {p: "2026-12-30" for p in ("/talk/", "/guide/first-message/", "/guide/after-first-date/", "/guide/dating-app-cost/")}   # 이번에 글을 고치지 않은 쪽
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
 BIZ = {"name": "성균관컨설팅", "ceo": "이채연", "no": "272-32-01885", "ecom": "제2026-경기송탄-0622", "addr": "경기도 수원시 장안구 서부로 2066 성균관대학교 브릿지팩토리(연구실)", "mail": "hello@humanai.io.kr"}
 NAVER = "c0cbdb4c41677fd3560d0aebdc88914bcf7308cb"; BING = "6CFE39150A28BBBB4694B507E2E689C0"
-AREAS = [("송파 · 강남", [("jamsil", "잠실역"), ("saenae", "잠실새내역"), ("seokchon", "석촌역"), ("gangnam", "강남역"), ("sinnonhyeon", "신논현역"), ("apgujeong", "압구정로데오역"), ("samseong", "삼성역"), ("munjeong", "문정역"), ("cheonho", "천호역"), ("sadang", "사당역")]),
- ("서울 동쪽 · 북쪽", [("seongsu", "성수역"), ("konkuk", "건대입구역"), ("wangsimni", "왕십리역"), ("hyehwa", "혜화역"), ("suyu", "수유역"), ("nowon", "노원역")]),
- ("서울 서쪽 · 가운데", [("hongdae", "홍대입구역"), ("hapjeong", "합정역"), ("sinchon", "신촌역"), ("gongdeok", "공덕역"), ("yeouido", "여의도역"), ("yeongdeungpo", "영등포구청역"), ("mokdong", "목동역"), ("snu", "서울대입구역"), ("hannam", "한남동"), ("jongno", "종로3가역"), ("euljiro", "을지로입구역")]),
- ("경기 · 인천", [("pangyo", "판교역"), ("seohyeon", "서현역"), ("suwon", "수원역"), ("gwanggyo", "광교중앙역"), ("anyang", "안양역"), ("ilsan", "정발산역"), ("bupyeong", "부평역"), ("songdo", "송도"), ("dongtan", "동탄역"), ("hanam", "미사역")]),
- ("그 밖의 도시", [("busan", "부산 서면"), ("haeundae", "부산 해운대"), ("daegu", "대구 동성로"), ("daejeon", "대전 둔산"), ("gwangju", "광주 상무지구"), ("cheonan", "천안"), ("cheongju", "청주"), ("jeonju", "전주"), ("jeju", "제주")])]
+LK = dict(zip(K["ar"], "seoul gyeonggi incheon busan daegu daejeon ulsan sejong gwangju gangwon chungbuk chungnam jeonbuk gyeongbuk gyeongnam jeju".split()))
 def esc(s): return html.escape(str(s), quote=True)
 I = {
  "pin": '<path d="M12 21s7-6.1 7-11.4A7 7 0 0 0 5 9.6C5 14.900 12 21 12 21Z"/><circle cx="12" cy="9.700" r="2.500"/>',
  "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>', "x": '<path d="m6 6 12 12M18 6 6 18"/>', "check": '<path d="m5 12.500 4.600 4.500L19 7.500"/>',
+ "idv": '<path d="M12 3.500 19 6v5.200c0 4.500-3 7.700-7 9.300-4-1.600-7-4.800-7-9.300V6Z"/><path d="m8.800 11.900 2.300 2.300 4.200-4.500"/>', "lock": '<rect x="4.500" y="10.500" width="15" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.200"/>', "flag": '<path d="M6 21V4.500c4-2.200 7.500 2.200 12 0v9.500c-4.500 2.200-8-2.200-12 0"/>',
  "heart": '<path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z" fill="currentColor" stroke="none"/>',
 }
 def ico(n, c=""): return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"%s>%s</svg>' % (' class="%s"' % c if c else "", I[n])
-NAV = [("/how-it-works/", "이용 방법"), ("/pricing/", "요금"), ("/safety/", "안전"), ("/jamsil/", "잠실 소개팅"), ("/guide/", "가이드")]
+NAV = [("/how-it-works/", "매칭 이용 방법"), ("/match/", "케미 테스트"), ("/local/", "지역별 소개팅"), ("/pricing/", "요금"), ("/safety/", "안전")]
 def img(n, w=150, alt="", lazy=True): return '<img src="/assets/img/%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (n, w, w, esc(alt), ' loading="lazy"' if lazy else "")
 
+def ch(k, w=200, smile=False, lazy=True, alt=""): return '<img src="/assets/ch/%s%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (k, "_h" if smile else "", w, w, esc(alt), ' loading="lazy"' if lazy else "")
+PRE = '<p class="pre" data-pre>지금은 사전 가입 기간이에요. 매칭이 열리면 가장 먼저 알려 드려요.</p>'
 def header(path):
     cur = lambda u: ' aria-current="page"' if (path == u or (u == "/guide/" and path.startswith("/guide/"))) else ""
     links = "".join('<a href="%s"%s>%s</a>' % (u, cur(u), t) for u, t in NAV)
-    return ('<a class="skip" href="#main">본문 바로가기</a><header class="hd" id="hd"><div class="wrap hd-in"><a class="logo" href="/" aria-label="틴디 Tindy 첫 화면"><img src="/assets/img/wordmark.svg" width="104" height="40" alt="틴디 Tindy"></a>'
-            '<nav class="nav" aria-label="주요 메뉴">%s</nav><div class="hd-r"><a class="hd-my" href="/app/" rel="nofollow">내 신청</a><a class="hd-cta" href="/apply/">신청하기</a>'
+    return ('<a class="skip" href="#main">본문 바로가기</a><header class="hd" id="hd"><div class="wrap hd-in"><a class="logo" href="/" aria-label="틴디 Tindy 첫 화면"><img src="/assets/img/logo.svg" width="142" height="40" alt="틴디 Tindy"></a>'
+            '<nav class="nav" aria-label="주요 메뉴">%s</nav><div class="hd-r"><a class="hd-my" href="/app/" rel="nofollow">내 매칭</a>%s'
             '<button class="mb" type="button" id="mb" aria-expanded="false" aria-controls="mm" aria-label="메뉴 열기">%s</button></div></div></header>'
-            '<nav class="mm" id="mm" aria-label="휴대폰 메뉴">%s<a href="/faq/">자주 묻는 질문</a><a href="/app/" rel="nofollow">내 신청 보기</a><a class="btn" href="/apply/">무료로 소개받기</a></nav>') % (links, ico("menu"), links)
+            '<nav class="mm" id="mm" aria-label="휴대폰 메뉴">%s<a href="/faq/">자주 묻는 질문</a><a href="/app/" rel="nofollow">내 매칭</a><a class="btn" href="/apply/">무료로 시작하기</a></nav>') % (links, "" if path in ("/apply/", "/app/") else '<a class="hd-cta" href="/apply/">무료로 시작하기</a>', ico("menu"), links)
 def footer():
-    c = [("서비스", [("/how-it-works/", "이용 방법"), ("/pricing/", "요금과 취소"), ("/safety/", "안전 안내"), ("/jamsil/", "잠실 소개팅"), ("/faq/", "자주 묻는 질문")]),
-         ("가입 없이 쓰기", [("/talk/", "소개팅 대화 주제 카드"), ("/when/", "약속 시간 맞추기"), ("/guide/after-first-date/", "애프터 카톡 문구"), ("/guide/", "소개팅 가이드")]),
+    c = [("서비스", [("/how-it-works/", "매칭 이용 방법"), ("/local/", "지역별 소개팅"), ("/pricing/", "요금과 환불"), ("/safety/", "안전 안내"), ("/faq/", "자주 묻는 질문")]),
+         ("가입 없이 쓰기", [("/match/", "케미 테스트"), ("/talk/", "소개팅 대화 주제 카드"), ("/when/", "약속 시간 맞추기"), ("/guide/", "소개팅 가이드")]),
          ("틴디", [("/about/", "운영 원칙"), ("/support/", "문의와 신고"), ("/terms/", "이용약관"), ("/privacy/", "<b>개인정보처리방침</b>"), ("/youth/", "청소년보호정책"), ("/humani/", "휴머나이 이용 고객 안내")])]
     cols = "".join('<div><h2>%s</h2><ul>%s</ul></div>' % (h, "".join('<li><a href="%s">%s</a></li>' % (u, t) for u, t in L)) for h, L in c)
-    return ('<footer class="ft"><div class="wrap"><div class="ft-g"><div><a href="/" aria-label="틴디 첫 화면"><img src="/assets/img/wordmark.svg" width="92" height="36" alt="Tindy" loading="lazy"></a><p>되는 시간과 동네가 맞는 사람을 소개하는<br>앱 설치 없는 소개팅, 틴디</p></div>%s</div>'
+    return ('<footer class="ft"><div class="wrap"><div class="ft-g"><div><a href="/" aria-label="틴디 첫 화면"><img src="/assets/img/logo.svg" width="128" height="36" alt="Tindy" loading="lazy"></a><p>전국 어디서나, 새로운 인연<br>앱 설치 없는 소개팅, 틴디</p></div>%s</div>'
             '<div class="ft-b">운영 %s · 대표 %s · 사업자등록번호 %s · 통신판매업 신고 %s<br>%s · <a href="mailto:%s">%s</a><br>틴디는 만 19세 이상만 이용할 수 있으며, 만남이나 교제를 보장하지 않습니다. © 2026 틴디</div></div></footer>') % (cols, BIZ["name"], BIZ["ceo"], BIZ["no"], BIZ["ecom"], BIZ["addr"], BIZ["mail"], BIZ["mail"])
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "alternateName": [EN, "틴디 소개팅"], "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png", "width": 512, "height": 512},
-       "description": "되는 시간과 동네가 맞는 사람을 소개하는 앱 설치 없는 소개팅", "email": BIZ["mail"], "areaServed": {"@type": "City", "name": "서울특별시"}, "parentOrganization": {"@type": "Organization", "name": BIZ["name"], "taxID": BIZ["no"]},
+       "description": "원하는 지역과 이상형에 맞는 사람을 소개하는 앱 설치 없는 전국 소개팅", "email": BIZ["mail"], "areaServed": {"@type": "Country", "name": "대한민국"}, "parentOrganization": {"@type": "Organization", "name": BIZ["name"], "taxID": BIZ["no"]},
        "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": BIZ["mail"], "availableLanguage": ["ko"]}}
 WEB = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "alternateName": [EN, "틴디 소개팅"], "url": SITE + "/", "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}}
 def crumbs(L): return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (u, n) in enumerate([("/", "틴디")] + L)]}
@@ -56,12 +56,12 @@ def page(path, title, desc, body, ld=None, noindex=False, js=(), css=(), og=None
          '<link rel="stylesheet" href="/assets/css/font.css?v=%s"><link rel="stylesheet" href="/assets/css/td.css?v=%s">' % (VER, VER)] + ['<link rel="stylesheet" href="/assets/css/%s?v=%s">' % (c, VER) for c in css]
     if not noindex: m.append('<script type="application/ld+json">%s</script>' % json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     s = "".join('<script src="/assets/js/%s?v=%s" defer></script>' % (j, VER) for j in ("td.js",) + tuple(js))
-    dk = '<div class="dock" id="dock"><a class="btn" href="/apply/">무료로 소개받기</a></div>' if dock and not app else ""
+    dk = '<div class="dock" id="dock"><a class="btn" href="/apply/">무료로 시작하기</a></div>' if dock and not app else ""
     return '<!doctype html><html lang="ko"><head>%s%s</head><body%s>%s<main id="main">%s</main>%s%s%s</body></html>' % ("".join(m), head, ' class="is-app"' if app else "", "" if app == "bare" else header(path), body, "" if app else footer(), dk, s)
 
 def article(path, name, h1, ans, toc, body, side=None, meta="", parent=None, nxt=(), src=""):
     bc = '<nav class="bc" aria-label="현재 위치"><a href="/">틴디</a>%s<span>%s</span></nav>' % ('<span><a href="%s">%s</a></span>' % parent if parent else "", name)
-    side = side or ("되는 시간만 골라 두세요", "잠실역 1회차 신청을 받고 있어요. 첫 두 회차는 모두 무료예요.", "무료로 소개받기", "/apply/")
+    side = side or ("나와 잘 맞는 캐릭터는?", "카드 열 장만 넘기면 알 수 있어요. 첫 2회 매칭은 무료예요.", "내 인연 찾기", "/apply/")
     n = '<div class="next">%s</div>' % "".join('<a href="%s">%s<small>%s</small></a>' % x for x in nxt) if nxt else ""
     return ('<div class="pg"><div class="wrap"><div class="pg-n"><article>%s<h1>%s</h1><p class="ans">%s</p>%s<div class="ar">%s</div>%s%s</article><aside class="side"><div class="box"><b>%s</b><p>%s</p><a class="btn s full" href="%s">%s</a></div>%s</aside></div></div></div>') % (
         bc, h1, ans, '<p class="meta">%s</p>' % meta if meta else "", body, n, '<div class="src"><b>참고한 자료</b><br>%s</div>' % src if src else "", side[0], side[1], side[3], side[2], '<nav class="toc" aria-label="이 글의 차례">%s</nav>' % "".join('<a href="#%s">%s</a>' % t for t in toc) if toc else "")
@@ -91,7 +91,7 @@ def jamsil_map(labels=True, title="잠실역 주변 지도: 잠실역, 잠실새
         x, y = p[k]; o.append('<circle cx="%s" cy="%s" r="8.500" fill="#fff" stroke="#8a8598" stroke-width="5"/>' % (x, y)); 
         if k != "한성백제역": T(x + (18 if k == "송파나루역" else -16), y + (8 if k == "송파나루역" else -18), k, 20, "#6b6778", "start" if k == "송파나루역" else "middle")
     for k, dy in (("잠실새내역", -26), ("석촌역", 42)):
-        x, y = p[k]; o.append('<circle cx="%s" cy="%s" r="12" fill="#fff" stroke="#602bfa" stroke-width="7"/>' % (x, y)); T(x, y + dy, k, 24, "#16141b", w=800); T(x, y + dy + (-26 if dy < 0 else 26), "다음 순서", 18, "#602bfa")
-    x, y = p["잠실역"]; o.append('<g transform="translate(%s %s)"><path d="M0 4 C-34 -34 -46 -58 -46 -82 a46 46 0 0 1 92 0 C46 -58 34 -34 0 4Z" fill="#602bfa"/><circle cy="-82" r="19" fill="#d0ff56"/></g>' % (x, y))
-    o.append('<g transform="translate(%s %s)"><rect x="-86" y="-31" width="172" height="58" rx="29" fill="#16141b"/><text y="7" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">잠실역 1회차</text></g>' % (x, y - 168))
+        x, y = p[k]; o.append('<circle cx="%s" cy="%s" r="12" fill="#fff" stroke="#602bfa" stroke-width="7"/>' % (x, y)); T(x, y + dy, k, 24, "#16141b", w=800)
+    x, y = p["잠실역"]; o.append('<g transform="translate(%s %s)"><path d="M0 4 C-34 -34 -46 -58 -46 -82 a46 46 0 0 1 92 0 C46 -58 34 -34 0 4Z" fill="#602bfa"/><circle cy="-82" r="19" fill="#fff"/></g>' % (x, y))
+    o.append('<g transform="translate(%s %s)"><rect x="-58" y="-31" width="116" height="58" rx="29" fill="#16141b"/><text y="7" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">잠실역</text></g>' % (x, y - 168))
     return '<svg viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, H, title, "".join(o))

@@ -1,7 +1,7 @@
-/* 가상 인물과 연습: 제안부터 첫 대화까지를 서버 대신 이 화면 안에서 흉내 낸다. 적은 말은 어디에도 보내거나 저장하지 않고, 창을 닫으면 사라진다 */
+/* 가상 인물과 연습: 관심 보내기부터 첫 대화까지를 서버 대신 이 화면 안에서 흉내 낸다. 적은 말은 어디에도 보내거나 저장하지 않고, 창을 닫으면 사라진다 */
 (function () {
   'use strict';
-  var H = 36e5, D = 864e5, w = window;
+  var H = 36e5, w = window;
 
   /* ── 말 알아듣기: 무엇을 물었는지만 본다. 답은 운영자가 가상 인물마다 적어 둔 글에서 고른다 ── */
   var RE = {
@@ -30,8 +30,8 @@
   var ACK = { rest: '그렇게 보내시는군요. 만나면 조금 더 들려주세요.', like: '그렇군요. 그 이야기는 만나서 더 듣고 싶어요.', food: '기억해 둘게요. 그날 메뉴 고를 때 떠올릴게요.', day: '그러셨군요. 이야기해 주셔서 고마워요.', job: '그러셨군요. 만나면 더 들려주세요.', home: '그러시군요. 오가기 편한 데로 정해요.' }, DAY = '조금 바빴는데, 이렇게 이야기하니까 좋네요.', LATER = '그건 만나서 이야기할게요. 얼굴 보고 말하는 게 더 재미있을 것 같아요.';
   var Talk = w.TDTalk = {
     look: look,
-    start: function (p, v) { return { p: p, when: v.when, at: v.at, step: 0, last: 'hi', wait: 0, n: 0, q: 0, len: 0, long: 0, tel: 0, bad: 0, place: 0, done: 0, end: 0, said: {}, heard: {} }; },
-    fill: function (s, t) { return String(t || '').replace(/\{시간\}/g, s.when).replace(/\{역\}/g, s.at); },
+    start: function (p, v) { return { p: p, at: v.at, step: 0, last: 'hi', wait: 0, n: 0, q: 0, len: 0, long: 0, tel: 0, bad: 0, place: 0, done: 0, end: 0, said: {}, heard: {} }; },
+    fill: function (s, t) { return String(t || '').replace(/\{(지역|역)\}/g, s.at).replace(/\{시간\}/g, '주말 낮'); },
     hi: function (s) { return [Talk.fill(s, s.p.talk.hi)]; },
     /** 한 번 듣고 할 말들을 돌려준다 */
     hear: function (s, text) {
@@ -47,7 +47,7 @@
       var asked = was === 'hi' ? '' : was, top = f.ques ? look(asks(t)).top : f.top, spot = f.place && !f.where && (asked === 'place' || (f.meet && f.ques) || (f.set && asked !== 'rest')), soft = f.tired ? '고생 많으셨어요. ' : '그러셨군요. ';
       if (f.ques && f.place) { if (f.where) { out.push(say('place')); s.wait = 1; } }                                             // 어디가 좋은지 물었을 때
       else if (f.ques && (top || f.back)) { var c = [top, f.back && f.top, asked !== 'place' && asked, 'rest'].filter(Boolean); out.push((asked && n > 14 ? soft : '') + say(c.filter(function (k) { return !s.said[k]; })[0] || c[0])); }      // 되물으면 방금 물은 것에 대한 내 이야기를
-      else if (f.ques && f.time) out.push(F('저는 {시간} 괜찮아요. 혹시 바뀌면 여기에 먼저 말씀드릴게요.'));
+      else if (f.ques && f.time) out.push('저는 주말 낮이 제일 편해요. 평일은 저녁이 좋고요.');
       else if (f.ques && asked !== 'place') out.push(say('')); 
       else if (f.tired) out.push('고생 많으셨어요. 오늘은 푹 쉬셨으면 좋겠어요.');
       else if (asked && asked !== 'place' && !spot) out.push(f.none && /rest|like/.test(asked) ? '그럴 수도 있죠. 만나면 제가 좋아하는 것도 하나 알려 드릴게요.' : ACK[asked] || ACK.day);
@@ -59,15 +59,15 @@
     close: function (s, out) { s.done = 1; s.last = 'bye'; out.push(Talk.fill(s, s.p.talk.bye)); return out; },
     /** 무슨 말을 할지 막힐 때 보여 주는 예문 두 개 */
     hint: function (s) {
-      var n = s.p.nick, a = /역$/.test(s.at) ? s.at + ' 개찰구 앞에서 만나서 같이 걸어가요.' : s.at + ' 쪽 찾기 쉬운 곳에서 만나요.';
-      return { hi: ['안녕하세요, 저도 반가워요. 프로필에서 ' + josa(s.p.job, '이라고', '라고') + ' 봤어요. 어떤 일이에요?', '반가워요! 오늘 하루는 어떠셨어요?'], rest: ['저는 주로 산책하거나 카페에 가요. ' + n + ' 님은요?', '집에서 쉬는 편이에요. 요즘은 요리를 배우고 있어요.'], like: ['요즘은 영화를 자주 봐요. ' + n + ' 님은요?', '운동을 시작했어요. 아직은 서툴러요.'], food: ['저는 따뜻한 커피를 좋아해요. ' + n + ' 님은요?', '면 요리를 좋아해요. 요즘은 국물이 있는 게 당겨요.'],
-        day: ['저도 조금 바빴어요. ' + n + ' 님은 어떤 일을 하세요?', '괜찮은 하루였어요. 저녁에는 푹 쉬었고요.'], place: [s.at + ' 근처 조용한 카페 어떠세요?', a], bye: [] }[s.last] || [];
+      var n = s.p.nick, it = (s.p.i || []).map(function (i) { return TDK.it[i]; })[0], a = '찾기 쉬운 역 앞에서 만나서 같이 걸어가요.';
+      return { hi: ['안녕하세요, 저도 반가워요!' + (it ? ' 프로필에서 ' + josa(it, '을', '를') + ' 좋아하신다고 봤어요.' : ''), '반가워요! 오늘 하루는 어떠셨어요?'], rest: ['저는 주로 산책하거나 카페에 가요. ' + n + ' 님은요?', '집에서 쉬는 편이에요. 요즘은 요리를 배우고 있어요.'], like: ['요즘은 영화를 자주 봐요. ' + n + ' 님은요?', '운동을 시작했어요. 아직은 서툴러요.'], food: ['저는 따뜻한 커피를 좋아해요. ' + n + ' 님은요?', '면 요리를 좋아해요. 요즘은 국물이 있는 게 당겨요.'],
+        day: ['저도 조금 바빴어요. ' + n + ' 님은 어떤 일을 하세요?', '괜찮은 하루였어요. 저녁에는 푹 쉬었고요.'], place: [s.at + ' 쪽 조용한 카페 어떠세요?', a], bye: [] }[s.last] || [];
     },
     /** 연습을 마친 뒤의 되짚기: [잘한 일인지, 제목, 설명] */
     review: function (s) {
       var R = [], n = s.p.nick, avg = s.n ? s.len / s.n : 0; if (!s.n) return [[0, '아직 보낸 말이 없어요', '첫마디가 어렵다면 글 쓰는 칸 위의 예문을 눌러 내 말로 고쳐 써 보세요.']];
       R.push(s.q ? [1, '질문을 ' + s.q + '번 했어요', s.q > 1 ? '궁금해하는 마음이 전해졌어요. 답 속에 나온 말을 한 번 더 물으면 이야기가 더 깊어져요.' : '한 번 더 되물으면 대화가 훨씬 편하게 이어져요.'] : [0, '질문이 없었어요', '답 끝에 “' + n + ' 님은요?” 하나만 붙여 보세요. 상대가 이야기할 차례를 만들어 줘요.']);
-      R.push(s.place ? [1, '만날 곳을 함께 정했어요', '실제로는 약속 하루 전에 한 번 더 확인하면 좋아요.'] : [0, '만날 곳 이야기가 아직이에요', '역 이름과 만나기 쉬운 자리부터 정하면 나머지는 금방 정해져요.']);
+      R.push(s.place ? [1, '만날 곳을 함께 정했어요', '실제로는 약속 하루 전에 한 번 더 확인하면 좋아요.'] : [0, '만날 곳 이야기가 아직이에요', '서로 편한 역이나 동네부터 물어보면 나머지는 금방 정해져요.']);
       R.push(s.long || avg > 90 ? [0, '한 번에 긴 글을 보냈어요', '두 문장씩 나눠 보내면 상대가 답하기 쉬워요.'] : [1, '짧게 나눠 보냈어요', '상대가 바로 답하기 좋은 길이예요.']);
       if (s.tel) R.push([0, '연락처를 먼저 물었어요', '만나기 전에는 여기에서 이야기하는 편이 서로 편해요. 만난 뒤에 물어도 늦지 않아요.']);
       if (s.bad) R.push([0, '불편할 수 있는 말이 있었어요', '돈이나 몸에 관한 이야기는 실제 대화에서 신고로 이어져요.']); return R;
@@ -76,23 +76,15 @@
 
   /* ── 흉내: 회원 화면이 서버에 묻는 것과 같은 모양으로 답한다 ── */
   w.TDTry = function (o) {
-    var now = Date.now(), role = o.me.role, V = {}, I = [], N = [], Q = [], no = 0, off = 0, W = '일월화수목금토';
-    var L = o.list.map(function (p) { var q = Object.assign({}, p, { v: 1, ph: 0 }); V[q.id] = q; return q; }), st = o.me.area === 'etc' ? o.me.etc || 'jamsil' : o.me.area || 'jamsil';
-    var pat = /^[01]{21}$/.test(o.me.pat || '') ? o.me.pat : '', S = [], mine = [], d0 = Math.floor((now + 9 * H) / D) * D - 9 * H, i;
-    for (i = 3; i < 14; i++) [12, 15, 19].forEach(function (h, k) { var t = d0 + i * D + h * H, j = (new Date(t + 9 * H).getUTCDay() + 6) % 7; if (t < now + 73 * H) return; S.push(t); if (pat ? pat.charAt(j * 3 + k) === '1' : j > 4 ? k > 0 : k === 2) mine.push(t); });
-    if (mine.length < 2) mine = S.filter(function (t) { return new Date(t + 9 * H).getUTCHours() > 14; }); mine = mine.slice(0, 12);
-    var me = Object.assign({ nick: '나', age: 30, job: '', bio: '', area: 'jamsil', etc: '', amin: 25, amax: 38, email: '' }, o.me, { id: 'me', st: 'ACTIVE', ev: true, idv: true, pst: 'OK', ph: 0, stage: 2, idvOn: true, pay: false, sus: false, hold: 0, alerts: {}, vt: [], left: 3, round: { no: 0, station: st, s: now - H, e: now + 9 * D, mode: 'FREE', price: 0, amin: 19, amax: 70, slots: S } });
-    var seed = function (s) { var n = 0, i; for (i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 997; return n; }, both = function (p) { var z = seed(p.id), c = mine.filter(function (t, i) { return (i + z) % 3 !== 1; }); return (c.length > 1 ? c : mine).slice(0, 8); };
-    function when(t) { var x = new Date(t + 9 * H), h = x.getUTCHours(); return W.charAt(x.getUTCDay()) + '요일 ' + (h < 12 ? '오전 ' : h === 12 ? '낮 ' : '오후 ') + (h % 12 || 12) + '시'; }
+    var V = {}, I = [], Q = [], no = 0, off = 0, me = Object.assign({}, o.me, { id: 'me', st: 'ACTIVE', stage: 2, idv: true, idvOn: true, pay: false, sus: false, hold: 0, noti: [], ph: [], b: [], vt: [], left: 10, free: 2, ps: 0, alerts: {} }), spot = !me.ar || !me.ar.length || me.ar[0] === '전국' ? '시내' : me.ar[0].split(' ').pop();
+    var L = o.list.map(function (p) { var q = Object.assign({}, p, { v: 1, ph: 0, hid: 0, b: [], ar: [me.ar[0] || '전국'], wa: [], wt: [], wc: [], role: me.role === 'M' ? 'F' : 'M' }); q.of = q.id; q.ck = 'try'; q.at = q.ar[0]; q.sc = TM.score(me, q).s; q.why = TM.why(me, q); if (!q.why.length) q.why = ['처음 만나는 새로운 매력이 있어요']; V[q.id] = q; return q; }).sort(function (a, b) { return b.sc - a.sc; });
     function later(ms, f) { Q.push({ t: Date.now() + ms, f: f }); }
     var tm = setInterval(function () { var n = Date.now(), R = Q.filter(function (x) { return x.t <= n; }); if (!R.length) return; Q = Q.filter(function (x) { return x.t > n; }); R.forEach(function (x) { if (!off) x.f(); }); }, 120);
-    function tell(k, v, say) { N.unshift({ k: k, i: v ? v.id : '', at: Date.now(), s: 0 }); o.on(say || '', k); }
-    var shut = function (v) { return /DECLINED|CANCELLED|EXPIRED|BLOCKED/.test(v.st); }, live = function () { return I.filter(function (v) { return !shut(v) && v.st !== 'READ_ONLY'; }).slice(-1)[0] || null; }, free = function () { return L.filter(function (p) { return !I.some(function (v) { return v.p.id === p.id; }); }); };
-    function make(p, main, alt, who) { var v = { id: 'try' + (++no), p: p, me: who, st: 'PROPOSED', main: main, alt: alt, meet: 0, due: Date.now() + 24 * H, v: 1, at: Date.now(), why: '', c: { seq: 0, mr: 0, or: 0, L: [], typ: 0, buf: '', bt: 0, s: null } }; I.push(v); return v; }
-    function to(v, s, h) { v.st = s; v.v++; v.due = h ? Date.now() + h * H : 0; }
-    function invite() { var p = free()[0]; if (!p || live()) return; var c = both(p); tell('invite', make(p, c[0], c[2] || c[1] || 0, 'f'), p.nick + ' 님이 커피를 제안했어요'); }
-    function open(v) { to(v, 'OPEN'); o.meet && o.meet(v.p); v.c.s = Talk.start(v.p, { when: when(v.meet), at: o.place(st) }); later(1300, function () { speak(v, Talk.hi(v.c.s)); }); }
-    function push(v, mineIt, x) { var c = v.c; c.seq++; c.L.push({ n: c.seq, me: mineIt, at: Date.now(), x: x }); c[mineIt ? 'mr' : 'or'] = c.seq; return c.seq; }
+    var shut = function (v) { return /DECLINED|CANCELLED/.test(v.st); }, live = function () { return I.filter(function (v) { return !shut(v); }).slice(-1)[0] || null; }, free = function () { return L.filter(function (p) { return !I.some(function (v) { return v.p.id === p.id; }); }); };
+    function make(p, a, say) { var v = { id: 'try' + (++no), p: p, a: a, st: 'PROPOSED', due: Date.now() + 72 * H, at: Date.now(), oAt: 0, say: say || '', c: { seq: 0, mr: 0, or: 0, L: [], typ: 0, buf: '', bt: 0, s: null } }; I.push(v); return v; }
+    function invite() { var p = free()[0]; if (!p || live()) return; make(p, 0, '안녕하세요! 프로필 보고 궁금해졌어요. 요즘 뭐 할 때 제일 즐거워요?'); o.on(p.nick + ' 님이 관심을 보냈어요', 'invite'); }
+    function open(v) { v.st = 'OPEN'; v.oAt = Date.now(); if (o.meet) o.meet(v.p); v.c.s = Talk.start(v.p, { at: spot }); later(1500, function () { if (!v.c.seq) speak(v, Talk.hi(v.c.s)); }); }
+    function push(v, mine, x) { var c = v.c; c.seq++; c.L.push({ n: c.seq, me: mine, at: Date.now(), x: x }); c[mine ? 'mr' : 'or'] = c.seq; return c.seq; }
     /** 사람이 치는 만큼 뜸을 들이며 한 마디씩 */
     function speak(v, A) {
       var c = v.c; if (!A.length || v.st !== 'OPEN') return; c.typ = 1; c.or = c.seq; o.on('', 'chat'); later(Math.min(2600, 700 + Array.from(A[0]).length * 34), function () {
@@ -101,34 +93,22 @@
       });
     }
     function hear(v) { var c = v.c; if (!c.buf || c.typ || Date.now() < c.bt) return; var t = c.buf; c.buf = ''; speak(v, Talk.hear(c.s, t)); }
-    function view() {
-      me.noti = N; me.avail = mine; me.invs = I.map(function (v) { var x = shut(v); return { id: v.id, no: 0, me: v.me, st: v.st, bill: 'NONE', mode: 'FREE', price: 0, station: st, main: v.main, alt: v.alt, meet: v.meet, due: v.due, v: v.v, at: v.at, why: v.why, o: x ? null : v.p, ch: v.st === 'OPEN' || v.st === 'READ_ONLY' ? { seq: v.c.seq, read: v.c.mr, other: v.c.or } : null }; }).reverse(); return me;
-    }
-    var get = function (id) { var v = I.filter(function (x) { return x.id === id; })[0]; if (!v) throw { msg: '볼 수 없는 초대예요.' }; return v; }, NO = { msg: '연습에서는 할 수 없는 일이에요.' };
+    function view() { me.invs = I.map(function (v) { return { id: v.id, of: v.p.id, a: v.a, st: v.st, mode: 'FREE', pay: 0, due: v.due, v: 1, at: v.at, oAt: v.oAt, why: 'me', say: v.say, sk: '', sc: v.p.sc, area: v.p.at, rp: 0, o: v.p, ch: v.st === 'OPEN' ? { seq: v.c.seq, read: v.c.mr, other: v.c.or } : null }; }).reverse(); return me; }
+    var get = function (id) { var v = I.filter(function (x) { return x.id === id; })[0]; if (!v) throw { msg: '볼 수 없는 대화예요.' }; return v; }, NO = { msg: '연습에서는 할 수 없는 일이에요.' };
     var A = {
-      me: function () { /* 보기만 */ }, seen: function () { N.forEach(function (n) { n.s = 1; }); },
-      avail: function (d) { mine = d.slots.slice().sort(function (a, b) { return a - b; }); return { avail: mine }; },
-      rec: function () { if (role !== 'M') return { list: [], need: 'wait' }; if (live() && live().st !== 'PROPOSED') return { list: [], need: 'busy' }; return { list: free().slice(0, 3).map(function (p) { return Object.assign({}, p, { of: p.id, ck: 'try', c: both(p) }); }), left: Math.max(1, 3 - I.length), mode: 'FREE', price: 0, station: st }; },
-      propose: function (d) { var p = V[d.of]; if (!p) throw NO; var v = make(p, d.main, d.alt || 0, 'm'); later(4200, function () { if (v.st !== 'PROPOSED') return; v.meet = v.alt && no % 2 === 0 ? v.alt : v.main; to(v, 'AWAITING_CONFIRM', 12); tell('accepted', v, p.nick + ' 님이 시간을 골랐어요'); }); return { id: v.id }; },
-      step: function (d) {
-        var v = get(d.id), p = v.p;
-        if (d.op === 'accept') { v.meet = d.at; to(v, 'AWAITING_CONFIRM', 12); later(3800, function () { if (v.st !== 'AWAITING_CONFIRM') return; to(v, 'WAITING_ENTRY', 24); tell('enter', v, p.nick + ' 님이 시간을 확정했어요'); }); }
-        else if (d.op === 'free') { to(v, 'WAITING_ENTRY', 24); later(3800, function () { if (v.st !== 'WAITING_ENTRY') return; open(v); tell('opened', v, p.nick + ' 님이 대화방에 들어왔어요'); }); }
-        else if (d.op === 'enter') open(v); else { to(v, d.op === 'decline' ? 'DECLINED' : 'CANCELLED'); v.why = 'me'; if (role === 'F') later(2600, invite); }
-      },
+      me: function () { /* 보기만 */ }, seen: function () { /* 없음 */ },
+      rec: function (d) { return { list: free().filter(function (p) { return (d.skip || []).indexOf(p.id) < 0; }), left: 10 }; },
+      propose: function (d) { var p = V[d.of]; if (!p) throw NO; var v = make(p, 1, d.say); later(3600, function () { if (v.st !== 'PROPOSED') return; open(v); o.on(p.nick + ' 님도 좋대요!', 'matched'); }); return { id: v.id, same: 0 }; },
+      step: function (d) { var v = get(d.id); if (d.op === 'accept') open(v); else v.st = d.op === 'decline' ? 'DECLINED' : 'CANCELLED'; return { id: v.id, st: v.st }; },
       chat: function (d) { var v = get(d.id), c = v.c; if (shut(v)) throw { code: 'CLOSED', msg: '끝난 대화예요.' }; if (d.read) c.mr = c.seq; return { st: v.st, seq: c.seq, other: c.or, typing: c.typ, purged: false, list: c.L.filter(function (m) { return m.n > (d.after || 0); }) }; },
       send: function (d) { var v = get(d.id), c = v.c; if (v.st !== 'OPEN') throw { msg: '끝난 대화예요.' }; var n = push(v, true, d.x); c.buf += (c.buf ? '\n' : '') + d.x; c.bt = Date.now() + 900; (function wait() { later(950, function () { if (!c.buf) return; if (c.typ || Date.now() < c.bt) return wait(); hear(v); }); })(); return { n: n, at: Date.now() }; }
     };
-    if (role === 'F') later(2800, invite);
+    later(me.role === 'F' ? 5200 : 16000, invite);
     return {
-      me: view, stop: function () { off = 1; clearInterval(tm); Q = []; }, next: function () { I.forEach(function (v) { if (v.st === 'OPEN') v.st = 'READ_ONLY'; }); if (role === 'F') later(2400, invite); }, left: function () { return free().length; }, review: function (id) { var v = I.filter(function (x) { return x.id === id; })[0]; return v && v.c.s ? Talk.review(v.c.s) : []; },
-      hint: function (id) { var v = I.filter(function (x) { return x.id === id; })[0]; return v && v.st === 'OPEN' && v.c.s && !v.c.typ && v.c.L.length ? Talk.hint(v.c.s) : []; },
-      call: function (a, d) { return new Promise(function (ok, bad) { setTimeout(function () { try { if (!A[a]) throw NO; var r = A[a](d || {}) || {}; if (a !== 'chat' && a !== 'send') r.me = view(); ok(JSON.parse(JSON.stringify(r))); } catch (e) { bad(e && e.msg ? { code: e.code || 'TRY', msg: e.msg } : { code: 'TRY', msg: '다시 눌러 주세요.' }); } }, a === 'chat' ? 20 : a === 'me' || a === 'seen' ? 60 : 320); }); },
-      /** 지금 할 일 한 줄: [몇 번째, 글] */
-      guide: function () {
-        var v = live(), m = role === 'M', s = v ? v.st : ''; if (!v) return free().length ? [1, m ? '마음에 드는 분께 커피를 제안해 보세요.' : '곧 제안이 하나 도착해요. 실제로는 이메일로도 알려 드려요.'] : [5, '모든 분과 연습했어요.'];
-        return { PROPOSED: [2, m ? '답을 기다리고 있어요. 실제로는 24시간까지 걸려요.' : '제안이 왔어요. 약속에서 되는 시간을 골라 보세요.'], AWAITING_CONFIRM: [3, m ? '상대가 시간을 골랐어요. 약속에서 확정해 보세요.' : '상대의 확정을 기다려요. 실제로는 12시간까지 걸려요.'], WAITING_ENTRY: [4, m ? '상대가 들어오기를 기다려요. 실제로는 24시간까지 걸려요.' : '대화방이 준비됐어요. 약속에서 들어가 보세요.'], OPEN: [5, '인사를 나누고 만날 곳을 정해 보세요.'] }[s] || [1, ''];
-      }
+      call: function (a, d) { return new Promise(function (ok, no) { setTimeout(function () { if (off) return; try { if (!A[a]) throw NO; var r = A[a](d || {}) || {}; r.me = view(); ok(r); } catch (e) { no(e); } }, a === 'chat' ? 30 : 160); }); },
+      hint: function (id) { try { var v = get(id); return v.c.s && v.c.L.length && !v.c.L[v.c.L.length - 1].me ? Talk.hint(v.c.s) : []; } catch (e) { return []; } }, review: function (id) { return Talk.review(get(id).c.s || Talk.start(get(id).p, { at: spot })); },
+      guide: function () { var v = live(); return !v ? '마음에 드는 분께 관심을 보내 보세요' : v.st === 'PROPOSED' ? (v.a ? '답을 기다리고 있어요. 몇 초면 와요' : '관심이 왔어요. 매칭에서 답해 보세요') : '첫인사를 건네 보세요. 막히면 예문을 눌러도 돼요'; },
+      stop: function () { off = 1; clearInterval(tm); }
     };
   };
 })();

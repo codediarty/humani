@@ -1,53 +1,63 @@
-/* 신청: 시간 · 동네 → 나와 상대 → 이메일. 이메일은 이 기기에 남기지 않는다 */
+/* 시작하기: 카드 열 장 → 결과 → 성별, 나이대, 지역, 이메일. 묻는 말은 나와 잘 맞는 캐릭터가 한다 */
 (function () {
   'use strict';
-  var d = document, $ = function (i) { return d.getElementById(i); }, F = $('ap'); if (!F) return;
-  var step = 1, busy = 0, touched = 0, g = TD.grid($('tg'), TD.get('td_pat'), function (p) { TD.set('td_pat', p); count(); hide(); }), er = $('er');
-  function count() { var n = (g ? g.get() : TD.get('td_pat') || '').replace(/0/g, '').length; $('pn').textContent = n ? n + '칸을 골랐어요. ' + (n < 3 ? '세 칸 이상이면 겹칠 가능성이 커져요.' : '상대에게는 두 분이 모두 되는 시간만 보여요.') : '점심은 12시쯤, 오후는 2시에서 5시, 저녁은 6시 이후예요.'; }
-  function hide() { er.hidden = true; }
-  function no(t, el) { er.textContent = t; er.hidden = false; if (el) el.focus(); er.scrollIntoView({ block: 'nearest' }); return false; }
-  function role() { var r = F.querySelector('input[name=ro]:checked'); return r ? r.value : ''; }
-  function area() { var r = F.querySelector('input[name=ar]:checked').value; return r || $('as').value; }
-  function areaName() { var a = area(); return a === 'etc' ? $('at').value.trim() : TD_AREA[a] || ''; }
-  try { var u = new URLSearchParams(location.search), a0 = u.get('area'); if (a0 && TD_AREA[a0] && a0 !== 'jamsil') { F.querySelector('input[name=ar][value=""]').checked = true; $('ax').hidden = false; $('as').value = a0; } if (u.get('r')) TD.set('td_ref', u.get('r').replace(/[^a-z0-9-]/gi, '').slice(0, 20)); } catch (e) { /* 기본값 */ }
-  F.addEventListener('change', function (e) {
-    hide(); var t = e.target;
-    if (t.name === 'ar') $('ax').hidden = !!t.value;
-    if (t.id === 'as') $('ae').hidden = t.value !== 'etc';
-    if (t.id === 'by' && t.value && !touched) { var a = new Date().getFullYear() - t.value, c = function (n) { return Math.min(60, Math.max(19, n)); }; $('a1').value = c(role() === 'M' ? a - 6 : a - 3); $('a2').value = c(role() === 'M' ? a + 3 : a + 6); }
-    if (t.id === 'a1' || t.id === 'a2') touched = 1;
-    if (t.id === 'c0') ['c1', 'c2', 'c3', 'c4'].forEach(function (i) { $(i).checked = t.checked; }); else if (/^c[1-4]$/.test(t.id)) $('c0').checked = ['c1', 'c2', 'c3', 'c4'].every(function (i) { return $(i).checked; });
+  var d = document, w = window, el = d.getElementById('ap'), K = w.TDK, E = TD.esc, A = null, R = null, busy = 0, S = { ag: '', role: '', wa: null, ar: [], em: '' }, at = -1, Q = new URLSearchParams(location.search);
+  try { S = Object.assign(S, JSON.parse(sessionStorage.getItem('td_ap') || '{}')); } catch (e) { /* 새로 시작 */ }
+  function keep() { try { sessionStorage.setItem('td_ap', JSON.stringify(S)); } catch (e) { /* 이번 화면만 */ } }
+  function $(s) { return el.querySelector(s); }
+  (Q.get('ar') || '').split(',').forEach(function (a) { var i = a.indexOf(' '), x = i < 0 ? a : a.slice(0, i), y = i < 0 ? '' : a.slice(i + 1); if ((a === '전국' || (K.ar[x] && (!y || K.ar[x].indexOf(y) >= 0))) && S.ar.indexOf(a) < 0) S.ar = S.ar.concat(a).slice(-3); });
+
+  function deck() { at = -1; el.innerHTML = '<div class="ap-d"></div>'; TDDeck(el.firstChild, { cards: TDTaste.first, bar: 10, mystery: 1, hint: 1, on: function (c, v, L) { if (L.length === 1) TD.ev('ap1'); }, done: function (L) { A = L; TDAns.set(L); TD.ev('ap2'); res(); } }); }
+  function res(quick) { R = TDTaste.read(A); at = -1; el.innerHTML = '<div class="ap-d"></div>'; TDResult(el.firstChild, R, { quick: quick, go: function () { ask(0); }, again: function () { A = null; TDAns.set(null); deck(); } }); }
+
+  var ASK = [
+    { q: '반가워요! 어떤 분이세요?', h: function () { return '<div class="two2">' + [['F', '여성이에요'], ['M', '남성이에요']].map(function (x) { return '<button type="button" class="big" data-r="' + x[0] + '" aria-pressed="' + (S.role === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; } },
+    { q: '나이대만 살짝 알려 주세요', h: function () { return '<div class="chs" data-k="ag">' + TDAges(function (i) { return S.ag === i; }) + '</div><div id="wa"' + (S.ag === '' ? ' hidden' : '') + '><h2>만나고 싶은 나이대<small>여러 개 골라도 돼요</small></h2><div class="chs" data-k="wa">' + TDAges(function (i) { return S.wa && S.wa.indexOf(i) >= 0; }, S.wa && !S.wa.length) + '</div></div>'; }, go: 1 },
+    { q: '어디에서 만날까요?', h: function () { return '<div id="rg"></div>'; }, go: 1 },
+    { q: '좋아요! 소식은 어디로 보낼까요?', h: function () { return '<form id="f" novalidate><label class="vh" for="em">이메일</label><input class="in" type="email" id="em" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="이메일 주소" value="' + E(S.em) + '"><div class="chs dm" id="dm"></div><p class="fix" id="fx" hidden></p><input type="text" name="company" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="er" id="er" role="alert" hidden></p><button type="submit" class="btn full" id="ok">시작하기</button></form><p class="fine">만 19세 이상이고 지금 만나는 사람이 없는 분만 이용할 수 있어요. 시작하면 <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보처리방침</a>에 따라 이용해요.</p>'; } }
+  ];
+  function ask(i) {
+    var a = ASK[i], c = R.top[0][0]; at = i;
+    el.innerHTML = '<div class="ask"><div class="ask-p"><button type="button" id="bk" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><i style="width:' + (i + 1) * 25 + '%"></i></span></div><div class="ask-h"><span class="av" style="--c:' + K.ch[c].c + '">' + TDCard.pic(c, i === 3) + '</span><h1 tabindex="-1">' + a.q + '</h1></div><div class="ask-b">' + a.h() + (a.go ? '<button type="button" class="btn full" id="nx">다음</button>' : '') + '</div></div>';
+    $('#bk').addEventListener('click', function () { if (at > 0) ask(at - 1); else res(1); }); if ($('#nx')) { $('#nx').disabled = !ready(i); $('#nx').addEventListener('click', function () { if (ready(at)) { TD.ev('ap' + (at + 3)); ask(at + 1); } }); }
+    if (i === 2) TDRegion($('#rg'), S.ar, function (a) { S.ar = a; sync(); }); if (i === 3) mail(); $('h1').focus({ preventScroll: true }); scrollTo(0, 0);
+  }
+  function ready(i) { return i === 1 ? S.ag !== '' && !!S.wa : i === 2 ? S.ar.length > 0 : true; }
+  function sync() { keep(); if ($('#nx')) $('#nx').disabled = !ready(at); }
+
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || at < 0) return;
+    if (b.dataset.r) { S.role = b.dataset.r; keep(); b.setAttribute('aria-pressed', 'true'); TD.ev('ap3'); return void setTimeout(function () { ask(1); }, 160); }
+    if (b.dataset.v !== undefined) {
+      var k = b.parentNode.dataset.k, v = b.dataset.v === 'all' ? 'all' : +b.dataset.v;
+      if (k === 'ag') { var first = S.ag === ''; S.ag = v; S.wa = [v - 1, v, v + 1].filter(function (x) { return x >= 0 && x < K.ag.length; }); $('#wa').hidden = false; if (first) setTimeout(function () { $('#nx').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }
+      else if (v === 'all') S.wa = []; else { S.wa = (S.wa || []).slice(); var j = S.wa.indexOf(v); if (j < 0) S.wa.push(v); else S.wa.splice(j, 1); S.wa.sort(); }
+      [].forEach.call(el.querySelectorAll('[data-k] button'), function (x) { var q = x.dataset.v; x.setAttribute('aria-pressed', x.parentNode.dataset.k === 'ag' ? +q === S.ag : q === 'all' ? !S.wa.length : S.wa.indexOf(+q) >= 0); }); return sync();
+    }
   });
-  $('em').addEventListener('input', function () { hide(); fix(); });
-  function fix() { var s = TD.mailFix($('em').value.trim()), p = $('fx'); p.hidden = !s; if (s) { p.innerHTML = '혹시 <button type="button">' + TD.esc(s) + '</button> 아닌가요?'; p.firstElementChild.onclick = function () { $('em').value = s; p.hidden = true; }; } return s; }
-  function check(n) {
-    if (n === 1) { if (g.get().indexOf('1') < 0) return no('되는 시간을 한 칸 이상 눌러 주세요.'); if (!area()) return no('동네를 골라 주세요.', $('as')); if (area() === 'etc' && $('at').value.trim().length < 2) return no('원하는 역이나 동네를 적어 주세요.', $('at')); }
-    if (n === 2) { if (!role()) return no('성별을 골라 주세요.'); if (!$('by').value) return no('태어난 해를 골라 주세요.', $('by')); if (+$('a1').value > +$('a2').value) return no('나이의 순서를 확인해 주세요. 앞이 더 적은 나이예요.', $('a1')); }
-    if (n === 3) { if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test($('em').value.trim())) return no('이메일 주소를 확인해 주세요.', $('em')); if (!$('c1').checked || !$('c2').checked || !$('c3').checked) return no('필수 동의 세 가지를 확인해 주세요.'); }
-    return true;
+
+  /* 이메일: 앞부분만 적으면 뒤는 눌러서 붙인다 */
+  function mail() {
+    var i = $('#em'), dm = $('#dm'), fx = $('#fx'), D = ['naver.com', 'gmail.com', 'daum.net', 'kakao.com', 'nate.com'];
+    var chips = function () { var v = i.value.trim(), p = v.split('@')[0], t = v.indexOf('@') < 0 ? '' : v.split('@')[1], L = p && D.indexOf(t) < 0 ? D.filter(function (x) { return x.indexOf(t) === 0; }) : []; dm.innerHTML = L.map(function (x) { return '<button type="button" data-d="' + x + '">@' + x + '</button>'; }).join(''); };
+    var fix = function () { var g = TD.mailFix(i.value.trim().toLowerCase()); fx.hidden = !g; fx.innerHTML = g ? '혹시 <button type="button" data-f="' + E(g) + '">' + E(g) + '</button>인가요?' : ''; };
+    i.addEventListener('input', function () { S.em = i.value.trim(); keep(); $('#er').hidden = true; chips(); if (!fx.hidden) fix(); }); i.addEventListener('blur', fix); chips(); if (!('ontouchstart' in w)) i.focus();
+    dm.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { i.value = i.value.trim().split('@')[0] + '@' + b.dataset.d; S.em = i.value; keep(); chips(); } }); fx.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { i.value = S.em = b.dataset.f; keep(); fx.hidden = true; } });
+    $('#f').addEventListener('submit', function (e) { e.preventDefault(); send(); });
   }
-  function go(n, quiet) {
-    step = n; hide(); [].forEach.call(F.querySelectorAll('[data-step]'), function (x) { x.hidden = +x.dataset.step !== n; }); [].forEach.call(F.querySelectorAll('.bar i'), function (x, i) { x.classList.toggle('on', i < n); });
-    TD.ev('ap' + n); $('bk').hidden = n === 1; $('nx').style.gridColumn = n === 1 ? '1/-1' : ''; $('nx').textContent = n === 3 ? '신청하기' : '다음'; $('an').textContent = '3단계 가운데 ' + n + '단계';
-    if (n === 3) $('sm').textContent = areaName() + ', ' + TD.names(g.get(), 3) + '. 회차가 정해지면 이 주소로 알려 드려요.';
-    if (!quiet) { scrollTo(0, 0); F.querySelector('[data-step="' + n + '"] .hh').focus({ preventScroll: true }); if (history.state && history.state.s !== n) history.pushState({ s: n }, ''); }
+  function send() {
+    var m = $('#em').value.trim().toLowerCase(), er = $('#er'), b = $('#ok'), no = function (t) { er.textContent = t; er.hidden = false; busy = 0; b.disabled = false; b.textContent = '시작하기'; };
+    if (busy) return; if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)) return no('이메일 주소를 끝까지 적어 주세요. 예: name@naver.com'); busy = 1; er.hidden = true; b.disabled = true; b.textContent = '준비하는 중';
+    var hp = $('#hp').value; TD.pow('apply', m).then(function (p) {
+      return TD.call({ a: 'apply', email: m, role: S.role, ag: S.ag, ch: R.my, ar: S.ar, wa: S.wa, wc: [R.top[0][0]], wt: A.filter(function (x) { return x[0] === 'w' && x[2]; }).map(function (x) { return x[1]; }), no: A.filter(function (x) { return x[0] === 'n' && !x[2]; }).map(function (x) { return x[1]; }), me: {}, src: TD.get('td_src') || '', ref: Q.get('r') || '', hp: hp, ts: p.ts, n: p.n });
+    }).then(function (r) { busy = 0; TD.ev('ap6'); done(m, r.late); }, function (x) { no(x && x.msg || '보내지 못했어요. 다시 눌러 주세요.'); });
   }
-  history.replaceState({ s: 1 }, ''); addEventListener('popstate', function (e) { if (e.state && e.state.s && !busy && F.isConnected) go(e.state.s, 1); });
-  $('bk').addEventListener('click', function () { history.back(); });
-  F.addEventListener('submit', function (e) {
-    e.preventDefault(); if (busy || !check(step)) return; if (step < 3) return go(step + 1);
-    var m = $('em').value.trim().toLowerCase(), b = $('nx'), a = area(); busy = 1; b.disabled = true; b.textContent = '신청을 보내는 중';
-    TD.pow('apply', m).then(function (p) { return TD.call({ a: 'apply', email: m, role: role(), by: +$('by').value, amin: +$('a1').value, amax: +$('a2').value, pat: g.get(), area: a, etc: a === 'etc' ? $('at').value.trim() : '', c: { terms: 1, priv: 1, age: 1, news: $('c4').checked ? 1 : 0 }, src: TD.get('td_src') || '', ref: TD.get('td_ref') || '', hp: $('hp').value, ts: p.ts, n: p.n }); })
-      .then(function (r) { done(m, a, r.late); }, function (x) { busy = 0; b.disabled = false; b.textContent = '신청하기'; if (x && x.code === 'CLOSED') return shut(x.msg); no(x && x.msg || '신청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'); });
-  });
-  function done(m, a, late) {
-    var h = m.split('@')[1], L = { 'naver.com': ['네이버 메일', 'https://mail.naver.com/'], 'gmail.com': ['지메일', 'https://mail.google.com/'], 'daum.net': ['다음 메일', 'https://mail.daum.net/'], 'hanmail.net': ['다음 메일', 'https://mail.daum.net/'], 'kakao.com': ['카카오 메일', 'https://mail.kakao.com/'], 'nate.com': ['네이트 메일', 'https://mail3.nate.com/'] }[h];
-    F.outerHTML = '<div class="ap dn"><img src="/assets/img/calendar.webp" width="150" height="150" alt="">' + (late ? '<h1 tabindex="-1">신청을 받았어요</h1><p class="ld">오늘 신청이 많아 확인 메일이 내일 오전까지 늦게 갈 수 있어요. 메일이 오면 버튼을 한 번 눌러 주세요.</p>' : '<h1 tabindex="-1">메일의 버튼을 눌러<br>신청을 마쳐 주세요</h1><p class="ld">확인 메일을 보냈어요. 버튼을 누르면 끝나요.</p>') + '<p class="em">' + TD.esc(m) + '</p><br>' + (L && !late ? '<a class="btn" href="' + L[1] + '" target="_blank" rel="noopener">' + L[0] + ' 열기</a>' : '') +
-      '<p class="fine" style="margin-top:18px">메일이 안 보이면 스팸함과 프로모션함을 확인해 주세요. 주소를 잘못 적었다면 <a href="/apply/" style="text-decoration:underline">다시 신청</a>하면 돼요.</p><div class="nxl"><b>이다음은 이렇게 진행돼요</b><ol>' + (a === 'jamsil' ? '<li>남녀 각 20명 안팎이 모이면 1회차 시작일을 이메일로 알려 드려요.</li>' : '<li>' + TD.esc(a === 'etc' ? '골라 주신 동네' : TD_AREA[a]) + ' 신청이 모이면 회차를 만들고 이메일로 먼저 알려 드려요.</li>') + '<li>휴대폰 본인확인을 하고 사진과 소개를 올려요.</li><li>시간이 겹치는 분을 소개받고 커피 약속을 잡아요.</li></ol></div><p style="margin-top:26px"><button type="button" class="btn w s" id="sh">친구에게도 알려 주기</button></p></div>';
-    scrollTo(0, 0); d.querySelector('.dn h1').focus({ preventScroll: true }); history.replaceState(null, '', '/apply/');
-    $('sh').addEventListener('click', function () { var t = '되는 시간만 고르면 시간이 맞는 사람을 소개해 준대요. 첫 두 회차는 무료예요.', l = location.origin + '/?utm_source=friend'; if (navigator.share) navigator.share({ title: '틴디', text: t, url: l }).catch(function () { /* 닫음 */ }); else TD.copy(t + '\n' + l).then(function () { TD.toast('소개 글과 링크를 복사했어요'); }); });
+  function done(m, late) {
+    var h = m.split('@')[1], B = { 'naver.com': ['네이버 메일', 'https://mail.naver.com'], 'gmail.com': ['지메일', 'https://mail.google.com'], 'daum.net': ['다음 메일', 'https://mail.daum.net'], 'hanmail.net': ['다음 메일', 'https://mail.daum.net'], 'kakao.com': ['카카오 메일', 'https://mail.kakao.com'], 'nate.com': ['네이트 메일', 'https://mail.nate.com'] }[h]; at = -1; try { sessionStorage.removeItem('td_ap'); } catch (e) { /* 넘어감 */ }
+    el.innerHTML = '<div class="dn"><span class="dn-c" style="--c:' + K.ch[R.my].c + '">' + TDCard.pic(R.my, 1) + '</span><h1 tabindex="-1">메일함에서 버튼만<br>한 번 눌러 주세요</h1><p class="em">' + E(m) + '</p>' + (late ? '<p class="ld">오늘 메일이 많이 나가서 내일 아침에 도착할 수 있어요.</p>' : '') + (B ? '<a class="btn full" href="' + B[1] + '" target="_blank" rel="noopener">' + B[0] + ' 열기</a>' : '') + '<p class="fine">메일이 안 보이면 스팸함을 확인해 주세요. 주소가 틀렸다면 <button type="button" class="lnk" id="re">다시 적기</button></p><div class="dn-n"><b>버튼을 누르면</b><ul><li>내 캐릭터 <em>' + E(K.ch[R.my].ti) + '</em>로 프로필이 만들어져요</li><li>조건이 맞는 분이 몇 명인지 바로 보여요</li><li data-pre>매칭이 열리는 날 가장 먼저 알려 드려요</li></ul></div><div class="dn-a"><a class="btn w" href="/app/?try=1" rel="nofollow" data-try hidden>가상 인물과 먼저 이야기해 보기</a><button type="button" class="btn w" id="sh">내 결과 자랑하기</button></div></div>';
+    $('h1').focus({ preventScroll: true }); scrollTo(0, 0); $('#re').addEventListener('click', function () { ask(3); }); $('#sh').addEventListener('click', function () { TDShare(R.top[0][0], R.top[0][1]); }); tail();
   }
-  function shut(t) { if (!F.isConnected || busy) return; F.outerHTML = '<div class="ap dn"><img src="/assets/img/calendar.webp" width="150" height="150" alt=""><h1 tabindex="-1">신청을 잠시 쉬고 있어요</h1><p class="ld">' + TD.esc(t) + '</p><br><a class="btn w" href="/app/">이미 신청했다면 내 신청 보기</a></div>'; }
-  count(); go(1, 1);
-  TD.state(function (s) { if (s.apply === 0) shut(s.msg); });
+  function tail() { TD.state(function (s) { [].forEach.call(el.querySelectorAll('[data-try]'), function (x) { x.hidden = !s.vt; }); [].forEach.call(el.querySelectorAll('[data-pre]'), function (x) { x.hidden = s.stage >= 2; }); if (!s.apply) { el.innerHTML = '<div class="dn"><h1>잠시 쉬고 있어요</h1><p class="ld">' + E(s.msg) + '</p><a class="btn w" href="/match/">케미 테스트 해 보기</a></div>'; } }); }
+  A = TDAns.get(); if (A) { R = TDTaste.read(A); if (d.referrer.indexOf(location.origin) === 0 && !/\/apply\//.test(d.referrer)) ask(0); else res(1); } else deck();
+  tail();
 })();
