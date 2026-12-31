@@ -1,8 +1,8 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime, os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = json.load(open(os.path.join(HERE0, "kind.json"), encoding="utf8")); CH = K["ch"]      # 캐릭터 · 나이대 · 지역 · 취향 목록(shared/kind.py 가 만든다)
-SITE = "https://humanai.io.kr"; VER = "20261231r"; TODAY = "2026-12-31"
-MOD = {p: "2026-12-30" for p in ("/talk/", "/guide/first-message/", "/guide/after-first-date/", "/guide/dating-app-cost/")}   # 이번에 글을 고치지 않은 쪽
+SITE = "https://humanai.io.kr"; VER = "20261231s"; TODAY = "2026-12-31"
+MOD = {p: "2026-12-30" for p in ("/talk/", "/guide/first-message/", "/guide/after-first-date/")}   # 이번에 글을 고치지 않은 쪽
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
 BIZ = {"name": "성균관컨설팅", "ceo": "이채연", "no": "272-32-01885", "ecom": "제2026-경기송탄-0622", "addr": "경기도 수원시 장안구 서부로 2066 성균관대학교 브릿지팩토리(연구실)", "mail": "hello@humanai.io.kr"}
@@ -20,7 +20,7 @@ NAV = [("/how-it-works/", "매칭 이용 방법"), ("/match/", "케미 테스트
 def img(n, w=150, alt="", lazy=True): return '<img src="/assets/img/%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (n, w, w, esc(alt), ' loading="lazy"' if lazy else "")
 
 def ch(k, w=200, smile=False, lazy=True, alt=""): return '<img src="/assets/ch/%s%s.webp" width="%d" height="%d" alt="%s"%s decoding="async">' % (k, "_h" if smile else "", w, w, esc(alt), ' loading="lazy"' if lazy else "")
-PRE = '<p class="pre" data-soon>지금 바로 소개받을 수 있어요. 대화방은 준비를 마치는 대로 열려요.</p>'
+PRE = '<p class="pre" data-soon>지금은 질문 카드로 먼저 대화해요. 직접 글을 쓰는 대화는 본인인증 준비를 마치는 대로 열려요.</p>'
 def header(path):
     cur = lambda u: ' aria-current="page"' if (path == u or (u == "/guide/" and path.startswith("/guide/"))) else ""
     links = "".join('<a href="%s"%s>%s</a>' % (u, cur(u), t) for u, t in NAV)
@@ -61,7 +61,7 @@ def page(path, title, desc, body, ld=None, noindex=False, js=(), css=(), og=None
 
 def article(path, name, h1, ans, toc, body, side=None, meta="", parent=None, nxt=(), src=""):
     bc = '<nav class="bc" aria-label="현재 위치"><a href="/">틴디</a>%s<span>%s</span></nav>' % ('<span><a href="%s">%s</a></span>' % parent if parent else "", name)
-    side = side or ("나와 잘 맞는 캐릭터는?", "카드 열 장만 넘기면 알 수 있어요. 첫 2회 매칭은 무료예요.", "내 인연 찾기", "/apply/")
+    side = side or ("나와 잘 맞는 캐릭터는?", "카드 열 장만 넘기면 알 수 있어요. 소개부터 대화까지 무료예요.", "내 인연 찾기", "/apply/")
     n = '<div class="next">%s</div>' % "".join('<a href="%s">%s<small>%s</small></a>' % x for x in nxt) if nxt else ""
     return ('<div class="pg"><div class="wrap"><div class="pg-n"><article>%s<h1>%s</h1><p class="ans">%s</p>%s<div class="ar">%s</div>%s%s</article><aside class="side"><div class="box"><b>%s</b><p>%s</p><a class="btn s full" href="%s">%s</a></div>%s</aside></div></div></div>') % (
         bc, h1, ans, '<p class="meta">%s</p>' % meta if meta else "", body, n, '<div class="src"><b>참고한 자료</b><br>%s</div>' % src if src else "", side[0], side[1], side[3], side[2], '<nav class="toc" aria-label="이 글의 차례">%s</nav>' % "".join('<a href="#%s">%s</a>' % t for t in toc) if toc else "")

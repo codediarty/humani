@@ -76,7 +76,7 @@
 
   /* ── 흉내: 회원 화면이 서버에 묻는 것과 같은 모양으로 답한다 ── */
   w.TDTry = function (o) {
-    var V = {}, I = [], Q = [], no = 0, off = 0, me = Object.assign({}, o.me, { id: 'me', st: 'ACTIVE', stage: 2, idv: true, idvOn: true, pay: false, sus: false, hold: 0, noti: [], ph: [], b: [], vt: [], left: 10, free: 2, ps: 0, alerts: {} }), spot = !me.ar || !me.ar.length || me.ar[0] === '전국' ? '시내' : me.ar[0].split(' ').pop();
+    var V = {}, I = [], Q = [], no = 0, off = 0, me = Object.assign({}, o.me, { id: 'me', st: 'ACTIVE', stage: 2, idv: true, idvOn: true, pay: false, sus: false, hold: 0, noti: [], ph: [], b: [], vt: [], left: 10, alerts: {}, more: [], look: { n: 0, nw: 0, ch: [] }, prem: { on: 0, can: 1, until: 0, top: 0, flt: {}, hide: 0, sup: 0, sups: 3, day: 10, pday: 100, days: 30, amt: 4900, gift: 7, hunt: 10 } }), spot = !me.ar || !me.ar.length || me.ar[0] === '전국' ? '시내' : me.ar[0].split(' ').pop();
     var L = o.list.map(function (p) { var q = Object.assign({}, p, { v: 1, ph: 0, hid: 0, b: [], ar: [me.ar[0] || '전국'], wa: [], wt: [], wc: [], role: me.role === 'M' ? 'F' : 'M' }); q.of = q.id; q.ck = 'try'; q.at = q.ar[0]; q.sc = TM.score(me, q).s; q.why = TM.why(me, q); if (!q.why.length) q.why = ['처음 만나는 새로운 매력이 있어요']; V[q.id] = q; return q; }).sort(function (a, b) { return b.sc - a.sc; });
     function later(ms, f) { Q.push({ t: Date.now() + ms, f: f }); }
     var tm = setInterval(function () { var n = Date.now(), R = Q.filter(function (x) { return x.t <= n; }); if (!R.length) return; Q = Q.filter(function (x) { return x.t > n; }); R.forEach(function (x) { if (!off) x.f(); }); }, 120);
@@ -96,7 +96,7 @@
     function view() { me.invs = I.map(function (v) { return { id: v.id, of: v.p.id, a: v.a, st: v.st, mode: 'FREE', pay: 0, due: v.due, v: 1, at: v.at, oAt: v.oAt, why: 'me', say: v.say, sk: '', sc: v.p.sc, area: v.p.at, rp: 0, o: v.p, ch: v.st === 'OPEN' ? { seq: v.c.seq, read: v.c.mr, other: v.c.or } : null }; }).reverse(); return me; }
     var get = function (id) { var v = I.filter(function (x) { return x.id === id; })[0]; if (!v) throw { msg: '볼 수 없는 대화예요.' }; return v; }, NO = { msg: '연습에서는 할 수 없는 일이에요.' };
     var A = {
-      me: function () { /* 보기만 */ }, seen: function () { /* 없음 */ },
+      me: function () { /* 보기만 */ }, seen: function () { /* 없음 */ }, kemi: function (d) { return { r: TM.report(me, d.of ? V[d.of] : get(d.id).p), h: null }; },
       rec: function (d) { return { list: free().filter(function (p) { return (d.skip || []).indexOf(p.id) < 0; }), left: 10 }; },
       propose: function (d) { var p = V[d.of]; if (!p) throw NO; var v = make(p, 1, d.say); later(3600, function () { if (v.st !== 'PROPOSED') return; open(v); o.on(p.nick + ' 님도 좋대요!', 'matched'); }); return { id: v.id, same: 0 }; },
       step: function (d) { var v = get(d.id); if (d.op === 'accept') open(v); else v.st = d.op === 'decline' ? 'DECLINED' : 'CANCELLED'; return { id: v.id, st: v.st }; },

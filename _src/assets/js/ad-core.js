@@ -52,9 +52,11 @@
   setInterval(pulse, 60000); d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible' && Date.now() - at > 30000) pulse(); });
 
   /* ── 틀 ── */
-  var TABS = [['home', '홈', 'house'], ['members', '회원', 'users'], ['review', '사진', 'badge-check'], ['match', '매칭', 'heart-handshake'], ['pay', '결제', 'credit-card', 1], ['asks', '문의', 'inbox'], ['mail', '메일', 'mail', 1], ['set', '설정', 'settings']], NAME = { home: '홈', members: '회원', review: '사진 확인', match: '매칭', pay: '결제', asks: '문의와 신고', mail: '안내 메일', set: '설정' };
+  var TABS = [['home', '홈', 'house'], ['members', '회원', 'users'], ['review', '사진', 'badge-check'], ['match', '매칭', 'heart-handshake'], ['pay', '결제', 'credit-card', 1], ['asks', '문의', 'inbox'], ['mail', '메일', 'mail', 1], ['set', '설정', 'settings']], NAME = { home: '홈', members: '회원', review: '사진 확인', match: '매칭', pay: '프리미엄과 결제', asks: '문의와 신고', mail: '안내 메일', set: '설정' };
   var MORE = ['review', 'pay', 'mail', 'set'];
   AD.own = function () { return AD.H.me.r === 'owner'; };
+  /** 프리미엄: 2 결제해서 · 1 선물로 · 0 아님 */
+  AD.prem = function (u) { return u && u.pu > AD.now() ? (u.pb > AD.now() ? 2 : 1) : 0; };
   AD.todo = function () { var H = AD.H, f = function (L) { return L.filter(function (x) { return x.st === 'NEW'; }).length; }; return { review: H.users.filter(function (u) { return u.pst === 'WAIT' && u.st !== 'SUSPENDED'; }).length, ask: f(H.asks), rep: f(H.reports), asks: f(H.asks) + f(H.reports), pay: H.orders.filter(function (o) { return o.st === 'REFUND_PENDING' || o.st === 'REVIEW'; }).length }; };
   function tabs() { return TABS.filter(function (t) { return !t[3] || AD.own(); }); }
   function shell() {

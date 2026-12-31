@@ -52,7 +52,7 @@
     var calc = function () {
       var s = Math.max(0, +$('c1').value || 0) + Math.max(0, +$('c2').value || 0), n = Math.max(0, +$('c3').value || 0);
       if (!n) { $('cct').textContent = '한 달에 ' + won(s) + '을 쓰고 이어진 대화가 없어요'; $('ccd').textContent = '이런 달이 반복된다면 매달 나가는 방식보다 이어졌을 때만 내는 방식이 나을 수 있어요.'; return; }
-      var u = s / n; $('cct').textContent = '한 사람과 대화하는 데 ' + won(u); $('ccd').textContent = '한 달에 ' + won(s) + '을 써서 ' + n + '명과 이어졌어요. ' + (u > 4900 ? '대화가 열릴 때마다 4,900원을 내는 방식이라면 같은 인원에 ' + won(4900 * n) + '이에요.' : '이 정도로 꾸준히 이어진다면 지금 방식이 저렴한 편이에요.');
+      var u = s / n; $('cct').textContent = '한 사람과 대화하는 데 ' + won(u); $('ccd').textContent = '한 달에 ' + won(s) + '을 써서 ' + n + '명과 이어졌어요. ' + (u > 5000 ? '답이 없어도 나가는 돈인지, 이어졌을 때만 나가는 돈인지 함께 확인해 보세요.' : '이 정도로 꾸준히 이어진다면 지금 방식이 저렴한 편이에요.');
     };
     $('cc').addEventListener('input', calc); calc();
   }

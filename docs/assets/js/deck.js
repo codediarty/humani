@@ -10,7 +10,7 @@
   function card0(c, z) { return '<article class="cd n' + z + '" style="--c:' + K.ch[c.ch].c + '"><h3>' + E(name(c.n)) + '</h3>' + (c.say ? '<p class="cd-s">' + E(c.say) + '</p>' : '') + pic(c.ch, 1, 'sm') + pic(c.ch) + '<span class="cd-y">좋아요</span><span class="cd-n">별로예요</span></article>'; }
   w.TDCard = { pic: pic, name: name, ic: ic };
 
-  /** o = { cards, say 카드 위 글, bar 진행 칸 수(없으면 숨김), mystery, on(카드, 1|0), back(), done(답들), html 카드 그리기, lab [왼쪽, 오른쪽] 글, gate(카드, 보내기, 그만두기) 오른쪽으로 넘기기 전에 물어보기 } */
+  /** o = { cards, say 카드 위 글, bar 진행 칸 수(없으면 숨김), mystery, on(카드, 1|0), back(), done(답들), html 카드 그리기, lab [왼쪽, 오른쪽] 글, gate(카드, 보내기, 그만두기) 오른쪽으로 넘기기 전에 물어보기, undo([카드, 1|0]) 되돌려도 되는지 } */
   w.TDDeck = function (el, o) {
     var i = 0, A = [], lock = 0, S, live, C = o.cards, lab = o.lab || ['별로예요', '좋아요'], html = o.html || card0;
     el.className = 'dk' + (o.hint && !still ? ' hint' : '');
@@ -29,7 +29,7 @@
       setTimeout(function () { c.remove(); lock = 0; if (!C[i] && o.done) o.done(A); }, still ? 60 : from === undefined ? 430 : 300); if (o.on) o.on(was, v, A);
     }
     function tag(c, x) { var y = c.querySelector('.cd-y'), n = c.querySelector('.cd-n'); if (y) y.style.opacity = Math.max(0, x); if (n) n.style.opacity = Math.max(0, -x); }
-    function back() { if (!i || lock) return; i--; var a = A.pop(); if (o.back) o.back(a, A); fill(); }
+    function back() { if (!i || lock || (o.undo && !o.undo(A[A.length - 1]))) return; i--; var a = A.pop(); if (o.back) o.back(a, A); fill(); }
     el.querySelector('.no').addEventListener('click', function () { put(0); }); el.querySelector('.yes').addEventListener('click', function () { put(1); }); u.addEventListener('click', back);
     var p = null; S.addEventListener('pointerdown', function (e) { var c = top(); if (lock || !c || !c.contains(e.target) || (e.target.closest && e.target.closest('button,a')) || (e.button && e.pointerType === 'mouse')) return; p = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, c: c, dx: 0, dy: 0 }; el.classList.remove('hint'); });
     S.addEventListener('pointermove', function (e) { if (!p || e.pointerId !== p.id) return; p.dx = e.clientX - p.x; p.dy = e.clientY - p.y; if (!p.on) { if (Math.abs(p.dx) < 7) return; p.on = 1; try { S.setPointerCapture(p.id); } catch (x) { /* 넘어감 */ } p.c.classList.add('drag'); } var q = Math.min(1, Math.abs(p.dx) / 90); p.c.style.transform = 'translate(' + p.dx + 'px,' + p.dy * .3 + 'px) rotate(' + p.dx / 19 + 'deg)'; tag(p.c, p.dx > 0 ? q : -q); p.c.classList.toggle('up', p.dx > 40); });

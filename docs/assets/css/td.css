@@ -191,3 +191,6 @@ main{overflow-x:hidden;overflow-x:clip}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media (max-width:359px){.dk-b{grid-template-columns:1fr 32px 1.25fr;gap:6px}.dk-b .btn{font-size:16px;padding:8px 6px;min-height:56px}.dk-b svg{width:19px;height:19px}}
+/* 무료와 프리미엄 비교 */
+.tb.cmp tbody th{white-space:normal;width:36%}.cmp thead th:last-child{color:var(--v);font-size:18px;font-weight:800;letter-spacing:-.04em;line-height:1.4;border-radius:22px 22px 0 0;padding-top:16px}.cmp thead th:last-child small{display:block;font-size:14px;font-weight:700;color:var(--ink)}.cmp td:last-child,.cmp thead th:last-child{background:var(--lav2);padding-left:18px;padding-right:16px}.cmp td:last-child{color:var(--ink);font-weight:600}.cmp tbody tr:last-child td:last-child{border-radius:0 0 22px 22px}
+@media (max-width:640px){.tb.cmp{overflow:visible}.cmp table{font-size:15px;line-height:1.5;table-layout:fixed;letter-spacing:-.03em}.tb.cmp tbody th{width:34%}.cmp th,.cmp td{padding-top:13px;padding-bottom:13px;padding-right:8px}.cmp thead th:nth-child(2){width:25%}.cmp td:last-child,.cmp thead th:last-child{padding-left:12px;padding-right:10px}}
