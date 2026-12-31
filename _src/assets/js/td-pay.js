@@ -2,7 +2,8 @@
    틴디 상품의 주문서일 때만 일하고, 다른 상품의 주문서와 쪽에는 손대지 않는다.
    1. 틴디에서 가져온 표로 별명과 이메일을 채운다. 손님은 연락처만 적으면 된다
    2. 결제사가 소개팅 상품을 받는다고 답한 방법만 남긴다. 지금은 토스페이뿐이고, 신용카드와 계좌이체는 틴디 운영 화면에서 켠다(서버의 card)
-   3. 결제가 끝나면 틴디로 돌아간다. 결제했는지는 틴디 서버가 상점 주문을 보고 따로 확인한다 */
+   3. 결제가 끝나면 틴디로 돌아간다. 결제했는지는 틴디 서버가 상점 주문을 보고 따로 확인한다
+   4. 다날 본인인증을 마친 분은 이 상품 쪽으로 돌아온다. 바로 틴디로 보낸다. 확인됐는지는 틴디 서버가 다날에 따로 묻는다 */
 (function () {
   'use strict';
   try {
@@ -10,6 +11,15 @@
     var get = function () { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && Date.now() - o.t < 6 * 36e5 ? o : null; } catch (e) { return null; } };
     var put = function (o) { try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (e) { /* 저장이 막힌 브라우저: 표 없이도 손님이 적으면 된다 */ } };
     var ask = function (k) { return fetch(API, { method: 'POST', body: JSON.stringify({ a: 'tk', k: k }) }).then(function (r) { return r.json(); }).then(function (r) { return r && r.ok ? r : null; }, function () { return null; }); };
+
+    var cover = function (t, u, ms) {
+      var b = d.createElement('div'); b.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#fff;color:#16141b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em';
+      b.innerHTML = '<p style="font-size:26px;font-weight:800;line-height:1.4;margin:0">' + t + '</p><a style="display:inline-block;background:#602bfa;color:#fff;border-radius:99px;padding:17px 34px;font-size:18px;font-weight:700;text-decoration:none">틴디로 돌아가기</a>'; b.lastChild.href = u;
+      (d.body || d.documentElement).appendChild(b); setTimeout(function () { L.replace(u); }, ms);
+    };
+
+    /* 본인인증을 마쳤거나 그만두고 돌아온 때 */
+    var V = /[?&]td_idv=([01])(?:&|$)/.exec(L.search); if (V && /^\/shop_view/.test(P)) { cover(V[1] === '1' ? '확인하고 있어요<br>틴디로 돌아갈게요' : '틴디로 돌아가고 있어요', HOME + '?idv=' + V[1], 0); return; }
 
     /* 상품 쪽을 지나갈 때: 표를 적어 두고 채울 것을 미리 받아 둔다 */
     if (/^\/shop_view/.test(P)) {
@@ -20,10 +30,7 @@
     /* 결제가 끝난 쪽 */
     if (/^\/shop_payment_complete/.test(P)) {
       var o = get(), c = Q.get('order_code') || '', n = (Q.get('order_no') || '').replace(/\D/g, ''); if (!o || !o.no || !((c && o.c === c) || (n && o.no === n) || (!c && !n && Date.now() - o.t < 36e5))) return;
-      var u = HOME + '?o=' + o.no, b = d.createElement('div'); put(null);
-      b.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#fff;color:#16141b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em';
-      b.innerHTML = '<p style="font-size:26px;font-weight:800;line-height:1.4;margin:0">결제가 끝났어요<br>틴디로 돌아가고 있어요</p><a style="display:inline-block;background:#602bfa;color:#fff;border-radius:99px;padding:17px 34px;font-size:18px;font-weight:700;text-decoration:none">틴디로 돌아가기</a>'; b.lastChild.href = u;
-      var show = function () { d.body.appendChild(b); setTimeout(function () { L.replace(u); }, 900); }; if (d.body) show(); else d.addEventListener('DOMContentLoaded', show); return;
+      var u = HOME + '?o=' + o.no; put(null); var show = function () { cover('결제가 끝났어요<br>틴디로 돌아가고 있어요', u, 900); }; if (d.body) show(); else d.addEventListener('DOMContentLoaded', show); return;
     }
     if (!/^\/shop_payment\/?$/.test(P)) return;
 
