@@ -66,8 +66,9 @@
     if (still || o.quick) end(); else (function t() { if (!el.isConnected) return; if (n > 15) return end(); var x = KEY[(n * 7 + 3) % 16]; im.src = '/assets/ch/' + x + '.webp'; bx.style.setProperty('--c', K.ch[x].c); n++; setTimeout(t, 46 + n * n * .9); })();
     el.querySelector('[data-re]').addEventListener('click', o.again); el.querySelector('[data-sh]').addEventListener('click', function () { TDShare(a[0], a[1]); }); var g = el.querySelector('[data-go]'); if (g) g.addEventListener('click', o.go);
   };
-  w.TDShare = function (k, p) {
-    TD.ev('sh'); var u = 'https://humanai.io.kr/match/' + k + '/', t = '나와 잘 맞는 캐릭터는 ' + K.ch[k].ti + (p ? ', 케미 ' + p + '%' : '') + '. 너는 누구랑 잘 맞아?';
+  /** 케미 테스트 결과나 초대 주소 보내기. c 는 로그인한 분의 초대 표(누구인지는 드러나지 않는다) */
+  w.TDShare = function (k, p, c) {
+    TD.ev('sh'); var u = 'https://humanai.io.kr/match/' + k + '/' + (c ? '?r=' + c : ''), t = '나와 잘 맞는 캐릭터는 ' + K.ch[k].ti + (p ? ', 케미 ' + p + '%' : '') + '. 너는 누구랑 잘 맞아?';
     if (navigator.share) return navigator.share({ title: '틴디 케미 테스트', text: t, url: u }).catch(function () { /* 닫음 */ }); TD.copy(t + ' ' + u).then(function () { TD.toast('글과 주소를 복사했어요. 친구에게 붙여 넣어 주세요.'); });
   };
   /* 답 보관 */

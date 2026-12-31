@@ -67,6 +67,14 @@ var TM = (function () {
     if (animal(A.ch, B.ch) > .74) R.push([1.6, A.ch === B.ch ? '둘 다 ' + K.ch[A.ch].n + jo(K.ch[A.ch].n, '이라', '라') + ' 통하는 게 많아요' : K.ch[A.ch].n + jo(K.ch[A.ch].n, '과 ', '와 ') + K.ch[B.ch].n + jo(K.ch[B.ch].n, '은', '는') + ' 잘 어울려요']);
     return R.sort(function (x, y) { return y[0] - x[0]; }).slice(0, 3).map(function (x) { return x[1]; });
   }
+  /** 첫마디 추천: 상대가 고른 것과 나의 공통점에서. 이 목록에 있는 말은 골라 보낸 말이라 본인인증 전에도 상대에게 보인다 */
+  function lines(A, B, n) {
+    var L = [], c = common(A, B), a = K.ch[A.ch].n, b = K.ch[B.ch].n, it = B.i || [];
+    if (f(B, 'a') === 0) L.push('강아지랑 같이 산다면서요! 이름이 뭐예요?'); if (f(B, 'a') === 1) L.push('고양이랑 같이 산다면서요! 이름이 뭐예요?');
+    c.slice(0, n > 9 ? 24 : 1).forEach(function (i) { L.push('저도 ' + K.it[i] + ' 좋아해요! ' + K.qi[i]); }); it.filter(function (i) { return n > 9 || c.indexOf(i) < 0; }).slice(0, n > 9 ? 24 : 2).forEach(function (i) { L.push(K.qi[i]); }); (B.t || []).forEach(function (i) { if (K.qt[i]) L.push(K.qt[i]); });
+    L.push(b + jo(b, '이', '가') + ' 나왔을 때 어땠어요? 저는 ' + a + jo(a, '이', '') + '래요.', '오늘 하루 중에 제일 좋았던 순간은요?', '요즘 제일 맛있게 먹은 게 뭐예요?');
+    return L.filter(function (x, i) { return L.indexOf(x) === i; }).slice(0, n || 3);
+  }
   /** 수락 결과로 무게 고치기: 처음 무게를 기준으로 붙잡아 두고(표본이 적으면 거의 그대로) 로지스틱 회귀로 조금씩 옮긴다. D = [[x…], 1 수락 | 0 아님] */
   function learn(D) {
     var w = W0.slice(), b = B0, n = D.length, it, i, j, hold = 24;
@@ -77,6 +85,6 @@ var TM = (function () {
     }
     return { w: w.map(function (x) { return Math.round(x * 1000) / 1000; }), b: Math.round(b * 1000) / 1000, n: n };
   }
-  return { set: function (k) { K = k; }, near: near, ageOk: ageOk, common: common, ev: ev, wants: wants, hates: hates, animal: animal, feat: feat, prob: prob, can: can, score: score, why: why, learn: learn, jo: jo, W0: W0, B0: B0, split: split };
+  return { set: function (k) { K = k; }, near: near, ageOk: ageOk, common: common, ev: ev, wants: wants, hates: hates, animal: animal, feat: feat, prob: prob, can: can, score: score, why: why, lines: lines, learn: learn, jo: jo, W0: W0, B0: B0, split: split };
 })();
-TM.set({ch:TDK.ch,it:TDK.it,wt:[].concat.apply([],TDK.wt.map(function(g){return g[1]})),no:[].concat.apply([],TDK.no.map(function(g){return g[1]}))});
+TM.set({ch:TDK.ch,it:TDK.it,qi:TDK.qi,qt:TDK.qt,wt:[].concat.apply([],TDK.wt.map(function(g){return g[1]})),no:[].concat.apply([],TDK.no.map(function(g){return g[1]}))});
