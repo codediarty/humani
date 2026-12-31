@@ -13,10 +13,12 @@
 
   var ASK = [
     { q: '반가워요! 어떤 분이세요?', h: function () { return '<div class="two2">' + [['F', '여성이에요'], ['M', '남성이에요']].map(function (x) { return '<button type="button" class="big" data-r="' + x[0] + '" aria-pressed="' + (S.role === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; } },
-    { q: '나이대만 살짝 알려 주세요', h: function () { return '<div class="chs" data-k="ag">' + TDAges(function (i) { return S.ag === i; }) + '</div><div id="wa"' + (S.ag === '' ? ' hidden' : '') + '><h2>만나고 싶은 나이대<small>여러 개 골라도 돼요</small></h2><div class="chs" data-k="wa">' + TDAges(function (i) { return S.wa && S.wa.indexOf(i) >= 0; }, S.wa && !S.wa.length) + '</div></div>'; }, go: 1 },
+    { q: '나이대만 살짝 알려 주세요', h: function () { return '<div id="agb">' + mine() + '</div><div id="wa"' + (S.ag === '' ? ' hidden' : '') + '><h2>만나고 싶은 나이대<small>또래로 골라 뒀어요</small></h2><div class="chs ags" data-k="wa">' + TDAges(function (i) { return S.wa && S.wa.indexOf(i) >= 0; }, S.wa && !S.wa.length) + '</div></div>'; }, go: 1 },
     { q: '어디에서 만날까요?', h: function () { return '<div id="rg"></div>'; }, go: 1 },
     { q: '좋아요! 소식은 어디로 보낼까요?', h: function () { return '<form id="f" novalidate><label class="vh" for="em">이메일</label><input class="in" type="email" id="em" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="이메일 주소" value="' + E(S.em) + '"><div class="chs dm" id="dm"></div><p class="fix" id="fx" hidden></p><input type="text" name="company" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="er" id="er" role="alert" hidden></p><button type="submit" class="btn full" id="ok">시작하기</button></form><p class="fine">만 19세 이상이고 지금 만나는 사람이 없는 분만 이용할 수 있어요. 시작하면 <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보처리방침</a>에 따라 이용해요.</p>'; } }
   ];
+  /** 내 나이대: 고르고 나면 한 줄로 접어, 만나고 싶은 나이대가 한 화면에 들어오게 한다 */
+  function mine(open) { return S.ag === '' || open ? '<div class="chs ags" data-k="ag">' + TDAges(function (i) { return S.ag === i; }) + '</div>' : '<button type="button" class="pkd" data-ed><b>' + K.ag[S.ag][0] + '</b><span>바꾸기</span></button>'; }
   function ask(i) {
     var a = ASK[i], c = R.top[0][0]; at = i;
     el.innerHTML = '<div class="ask"><div class="ask-p"><button type="button" id="bk" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><i style="width:' + (i + 1) * 25 + '%"></i></span></div><div class="ask-h"><span class="av" style="--c:' + K.ch[c].c + '">' + TDCard.pic(c, i === 3) + '</span><h1 tabindex="-1">' + a.q + '</h1></div><div class="ask-b">' + a.h() + (a.go ? '<button type="button" class="btn full" id="nx">다음</button>' : '') + '</div></div>';
@@ -29,10 +31,11 @@
   el.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || at < 0) return;
     if (b.dataset.r) { S.role = b.dataset.r; keep(); b.setAttribute('aria-pressed', 'true'); TD.ev('ap3'); return void setTimeout(function () { ask(1); }, 160); }
+    if (b.dataset.ed !== undefined) { $('#agb').innerHTML = mine(1); $('#wa').hidden = true; return void $('#agb [aria-pressed=true]').focus({ preventScroll: true }); }
     if (b.dataset.v !== undefined) {
       var k = b.parentNode.dataset.k, v = b.dataset.v === 'all' ? 'all' : +b.dataset.v;
-      if (k === 'ag') { var first = S.ag === ''; S.ag = v; S.wa = [v - 1, v, v + 1].filter(function (x) { return x >= 0 && x < K.ag.length; }); $('#wa').hidden = false; if (first) setTimeout(function () { $('#nx').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }
-      else if (v === 'all') S.wa = []; else { S.wa = (S.wa || []).slice(); var j = S.wa.indexOf(v); if (j < 0) S.wa.push(v); else S.wa.splice(j, 1); S.wa.sort(); }
+      if (k === 'ag') { S.ag = v; S.wa = [v - 2, v - 1, v, v + 1, v + 2].filter(function (x) { return x >= 0 && x < K.ag.length; }); $('#agb').innerHTML = mine(); $('#wa').hidden = false; $('#agb button').focus({ preventScroll: true }); if (scrollY) scrollTo(0, 0); }
+      else if (v === 'all') S.wa = []; else { S.wa = (S.wa || []).slice(); var j = S.wa.indexOf(v); if (j < 0) S.wa.push(v); else S.wa.splice(j, 1); S.wa.sort(function (a, b) { return a - b; }); }
       [].forEach.call(el.querySelectorAll('[data-k] button'), function (x) { var q = x.dataset.v; x.setAttribute('aria-pressed', x.parentNode.dataset.k === 'ag' ? +q === S.ag : q === 'all' ? !S.wa.length : S.wa.indexOf(+q) >= 0); }); return sync();
     }
   });

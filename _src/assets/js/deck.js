@@ -54,8 +54,10 @@
       else if (b.dataset.g !== undefined) { put(open + (b.dataset.g ? ' ' + b.dataset.g : '')); if (!S.length) S = [open]; draw(); }
     }); draw(1);
   };
-  /** 나이대 여러 개 고르기. 비어 있으면 상관없음 */
-  w.TDAges = function (on, all) { return (all === undefined ? '' : '<button type="button" data-v="all" aria-pressed="' + !!all + '">상관없어요</button>') + K.ag.map(function (a, i) { return '<button type="button" data-v="' + i + '" aria-pressed="' + !!on(i) + '">' + a[0] + '</button>'; }).join(''); };
+  /** 나이대 고르기: 한 줄에 한 연령대, 초반 · 중반 · 후반. all 을 주면 '상관없어요'가 맨 위에 붙는다(class="chs ags" 안에 넣는다) */
+  w.TDAges = function (on, all) {
+    var d = ''; return (all === undefined ? '' : '<button type="button" class="wd" data-v="all" aria-pressed="' + !!all + '">상관없어요</button>') + K.ag.map(function (a, i) { var p = a[0].split(' '), n = p[0] === d ? '' : '<span aria-hidden="true">' + p[0] + '</span>'; d = p[0]; return n + '<button type="button"' + (p[1] === '이상' ? ' class="w3"' : '') + ' data-v="' + i + '" aria-label="' + a[0] + '" aria-pressed="' + !!on(i) + '">' + p[1] + '</button>'; }).join('');
+  };
 
   /** 결과: 캐릭터가 휙휙 바뀌다가 멈추면서 나온다. o = { go 단추를 눌렀을 때 | href, again } */
   w.TDResult = function (el, r, o) {

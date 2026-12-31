@@ -19,6 +19,15 @@ var TM = (function () {
     }); }); return best;
   }
   function ageOk(A, B) { return (!A.wa || !A.wa.length || A.wa.indexOf(B.ag) >= 0) && (!B.wa || !B.wa.length || B.wa.indexOf(A.ag) >= 0); }
+  /** 고른 나이대를 짧게: '30대' · '20대 후반~40대 초반' · '20대 초반, 40대'. 고르지 않았으면 '' */
+  function ages(L) {
+    var R = [], nm = function (i) { return K.ag[i][0]; }, dc = function (i) { return K.ag[i] ? nm(i).split(' ')[0] : ''; };
+    (L || []).map(Number).filter(function (i) { return !!K.ag[i]; }).sort(function (a, b) { return a - b; }).forEach(function (i) { var r = R[R.length - 1]; if (r && i - r[1] <= 1) r[1] = i; else R.push([i, i]); });
+    return R.map(function (r) {
+      var a = r[0], b = r[1], all = a !== b && dc(a - 1) !== dc(a) && dc(b + 1) !== dc(b); if (a === b) return nm(a);
+      return !all ? nm(a) + '~' + nm(b) : dc(a) === dc(b) ? dc(a) : dc(a) + '~' + (K.ag[b + 1] ? dc(b) : nm(b));
+    }).join(', ');
+  }
   function common(A, B) { return (A.i || []).filter(function (x) { return (B.i || []).indexOf(x) >= 0; }); }
   /** 조건 하나를 상대에게 맞춰 본다: 맞음 1 · 모름 0 · 아님 -1 */
   function one(r, A, B) {
@@ -85,6 +94,6 @@ var TM = (function () {
     }
     return { w: w.map(function (x) { return Math.round(x * 1000) / 1000; }), b: Math.round(b * 1000) / 1000, n: n };
   }
-  return { set: function (k) { K = k; }, near: near, ageOk: ageOk, common: common, ev: ev, wants: wants, hates: hates, animal: animal, feat: feat, prob: prob, can: can, score: score, why: why, lines: lines, learn: learn, jo: jo, W0: W0, B0: B0, split: split };
+  return { set: function (k) { K = k; }, near: near, ageOk: ageOk, ages: ages, common: common, ev: ev, wants: wants, hates: hates, animal: animal, feat: feat, prob: prob, can: can, score: score, why: why, lines: lines, learn: learn, jo: jo, W0: W0, B0: B0, split: split };
 })();
-TM.set({ch:TDK.ch,it:TDK.it,qi:TDK.qi,qt:TDK.qt,wt:[].concat.apply([],TDK.wt.map(function(g){return g[1]})),no:[].concat.apply([],TDK.no.map(function(g){return g[1]}))});
+TM.set({ch:TDK.ch,ag:TDK.ag,it:TDK.it,qi:TDK.qi,qt:TDK.qt,wt:[].concat.apply([],TDK.wt.map(function(g){return g[1]})),no:[].concat.apply([],TDK.no.map(function(g){return g[1]}))});
