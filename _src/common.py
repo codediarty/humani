@@ -1,6 +1,6 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime
-SITE = "https://humanai.io.kr"; VER = "20261230d"; TODAY = "2026-12-30"
+SITE = "https://humanai.io.kr"; VER = "20261231a"; TODAY = "2026-12-30"
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
 BIZ = {"name": "성균관컨설팅", "ceo": "이채연", "no": "272-32-01885", "ecom": "제2026-경기송탄-0622", "addr": "경기도 수원시 장안구 서부로 2066 성균관대학교 브릿지팩토리(연구실)", "mail": "hello@humanai.io.kr"}

@@ -56,7 +56,7 @@ for p, (h, ix) in PAGES.items():
     if p.startswith("/humani/tool"): h = re.sub(r"(?s)<section class=\"au-hero\".*?</section>", "", h)
     vis = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)\b.*?</\1>", "", h)))
     if "—" in h or "–" in vis: bad.append((p, "긴 줄표"))
-    for x in ("충분", "수강", "자격증", "선착순", "민간", "수료", "단추", "AI를 쓰"):
+    for x in ("충분", "수강", "자격증", "선착순", "민간", "수료", "단추", "AI를 쓰") + (() if p.startswith("/humani") else ("자동",)):
         if x in vis.replace("수수료", ""): bad.append((p, "쓰지 않는 말: " + x))
     for u in set(re.findall(r'(?:href|src|srcset)="(/[^"#?]*)', h)):
         if u not in have and not u.startswith("/assets/js/") : bad.append((p, "없는 주소 " + u))
