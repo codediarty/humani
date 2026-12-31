@@ -76,7 +76,7 @@
   try {
     if (real && !/^\/(app|admin|humani|humanize)\//.test(P)) {
       try { got(JSON.parse(sessionStorage.getItem('td_st') || 'null')); } catch (e) { /* 새로 받음 */ }
-      var dy = new Date(Date.now() + 324e5).toISOString().slice(0, 10), nw = TD.get('td_day') !== dy ? 1 : 0, fr = ''; try { fr = d.referrer ? new URL(d.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { fr = ''; } if (fr === location.hostname.replace(/^www\./, '')) fr = ''; if (!fr && nw) { var us = /[?&]utm_source=([a-z0-9.\-]{2,24})/i.exec(location.search); if (us) fr = us[1].toLowerCase(); }
+      var dy = new Date(Date.now() + 324e5).toISOString().slice(0, 10), nw = TD.get('td_day') !== dy ? 1 : 0, fr = ''; try { fr = d.referrer ? new URL(d.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { fr = ''; } if (fr === location.hostname.replace(/^www\./, '')) fr = ''; var us = nw && /[?&]utm_source=([a-z0-9.\-]{3,24})/i.exec(location.search); if (us) fr = us[1].toLowerCase();
       setTimeout(function () { if (nw) TD.set('td_day', dy); fetch(TD.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'hit', p: P, n: nw, r: fr }), keepalive: true }).then(function (r) { return r.json(); }).then(function (r) { got(r, 1); }).catch(function () { /* 넘어감 */ }); }, 700);
     }
   } catch (e) { /* 없어도 됨 */ }
