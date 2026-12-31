@@ -24,7 +24,7 @@ for path, (h, ix) in PAGES.items(): w(path + "index.html" if path.endswith("/") 
 for f in glob.glob(os.path.join(HERE, "root/*")) + glob.glob(os.path.join(HERE, "root/.*")):
     if os.path.isfile(f): shutil.copy(f, OUT)
 # 글꼴: 화면에 실제로 쓰는 글자만 담은 작은 파일 + 드문 글자는 나눠 담은 파일
-txt = "".join(h for h, _ in PAGES.values()) + "".join(open(f, encoding="utf8").read() for f in glob.glob(os.path.join(HERE, "assets/js/*.js")))
+txt = "".join(h for p, (h, _) in PAGES.items() if p != "/admin/") + "".join(open(f, encoding="utf8").read() for f in glob.glob(os.path.join(HERE, "assets/js/*.js")) if not os.path.basename(f).startswith("ad-"))      # 운영 화면 글자는 손님 화면 글꼴에 넣지 않는다(드문 글자 파일로 보임)
 cs = sorted({c for c in re.sub(r"[\x00-\x1f]", "", txt) if ord(c) > 126} | {chr(i) for i in range(32, 127)} | set("₩’‘“”…·←→↓↑✓✕●○◆♥♡"))
 key = hashlib.md5("".join(cs).encode()).hexdigest()[:10]; ch = "/tmp/td_core_%s.woff2" % key; TTF = os.environ.get("TTF", "/tmp/npmp/package/dist/public/variable/PretendardVariable.ttf")
 if not os.path.exists(ch): subprocess.run(["pyftsubset", TTF, "--unicodes=" + ",".join("U+%04X" % ord(c) for c in cs), "--flavor=woff2", "--layout-features=kern,liga,calt,tnum,ss06,case", "--output-file=" + ch], check=True)
@@ -39,7 +39,7 @@ def rng(L):
 w("assets/css/font.css", "@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url(/assets/font/core.woff2?v=%s) format('woff2');unicode-range:%s}" % (VER, rng(cs)))
 # 검색 엔진에 주는 파일
 idx = [p for p, (h, ix) in PAGES.items() if ix]
-w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join("<url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, p, TODAY) for p in idx) + "\n</urlset>\n")
+w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join("<url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, p, MOD.get(p, TODAY)) for p in idx) + "\n</urlset>\n")
 tag = lambda h, r: html.unescape(re.search(r, h).group(1))
 info = {p: (tag(PAGES[p][0], r"<title>(.*?)</title>"), tag(PAGES[p][0], r'name="description" content="([^"]*)"')) for p in idx}
 G = [p for p in idx if p.startswith("/guide/") and p != "/guide/"] + [p for p in ("/jamsil/", "/talk/", "/when/") if p in idx]
@@ -48,6 +48,7 @@ bots = "Googlebot Googlebot-Image Yeti Daum Bingbot GPTBot OAI-SearchBot ChatGPT
 w("robots.txt", "# 틴디(Tindy)\n" + "\n".join("User-agent: %s" % b for b in bots) + "\nAllow: /\nDisallow: /app/\nDisallow: /admin/\n\nUser-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /admin/\n\nSitemap: %s/sitemap.xml\n" % SITE)
 w("llms.txt", "# 틴디(Tindy)\n\n> 두 사람이 고른 역과 되는 시간이 겹칠 때 소개하는 앱 설치 없는 웹 소개팅. 서울 잠실역, 만 27~34세부터 시작합니다. 첫 두 회차는 모두 무료이고, 이후에도 여성은 무료, 남성은 대화 연결 1건에 4,900원입니다. 2026년 12월 30일 현재 1회차 신청을 받고 있으며 매칭은 성인 본인확인 준비 뒤 시작합니다.\n\n운영: %s(대표 %s) · 문의 %s\n\n## 페이지\n" % (BIZ["name"], BIZ["ceo"], BIZ["mail"]) + "\n".join("- [%s](%s%s): %s" % (info[p][0].split(" | ")[0] if p != "/" else "틴디 첫 화면", SITE, p, info[p][1]) for p in idx) + "\n")
 w("CNAME", "humanai.io.kr\n"); w(".nojekyll", ""); w("google67694027f26c117c.html", "google-site-verification: google67694027f26c117c.html"); w("3f9c2a7e5b1d4c8a9e6f0b2d7a4c1e85.txt", "3f9c2a7e5b1d4c8a9e6f0b2d7a4c1e85")
+w("admin/manifest.webmanifest", json.dumps({"name": "틴디 운영", "short_name": "틴디 운영", "start_url": "/admin/", "scope": "/admin/", "display": "standalone", "background_color": "#f5f4f8", "theme_color": "#f5f4f8", "lang": "ko", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False))
 w("site.webmanifest", json.dumps({"name": "틴디 Tindy", "short_name": "틴디", "description": "앱 설치 없는 소개팅", "start_url": "/app/", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#602bfa", "lang": "ko", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/assets/img/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False))
 # 검사: 깨진 링크 · 긴 줄표 · 쓰지 않기로 한 말 · 제목과 설명 길이 · 구조화 데이터
 bad = []; have = set(PAGES) | {"/" + os.path.relpath(os.path.join(r, f), OUT) for r, _, F in os.walk(OUT) for f in F}

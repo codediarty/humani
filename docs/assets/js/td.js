@@ -67,6 +67,20 @@
   /* 어디서 왔는지(링크에 붙은 표시만) */
   try { var u = new URLSearchParams(location.search), sr = ['utm_source', 'utm_campaign', 'r'].map(function (k) { return u.get(k) ? k.replace('utm_', '') + '=' + u.get(k).slice(0, 24) : ''; }).filter(Boolean).join('&'); if (sr) TD.set('td_src', sr); else if (!TD.get('td_src') && d.referrer) { var rh = new URL(d.referrer).hostname.replace(/^www\./, ''); if (rh && rh !== location.hostname) TD.set('td_src', 'from=' + rh.slice(0, 40)); } } catch (e) { /* 넘어감 */ }
 
+  /* 운영 화면에서 바꾸는 것(공지 한 줄 · 신청 멈춤)을 받아 오면서 이 페이지를 한 번 센다. 누구인지 알 수 있는 값은 보내지 않는다 */
+  var ST = null, WQ = [], P = location.pathname, real = w.__hit || (/(^|\.)humanai\.io\.kr$/.test(location.hostname) && !navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|yeti|daumoa/i.test(navigator.userAgent || ''));
+  TD.state = function (f) { if (ST) f(ST); else WQ.push(f); };
+  function got(s, save) { if (!s || s.apply === undefined) return; ST = { apply: s.apply, msg: s.msg, note: s.note }; if (save) try { sessionStorage.setItem('td_st', JSON.stringify(ST)); } catch (e) { /* 이번만 */ } bar(ST.note); WQ.splice(0).forEach(function (f) { f(ST); }); }
+  function bar(n) { var o = $('.nb'), h; if (o) o.remove(); if (!n || !n.t || !hd) return; h = d.createElement(n.u ? 'a' : 'p'); h.className = 'nb'; h.textContent = n.t; if (n.u && /^(\/(?!\/)|https:\/\/)/.test(n.u)) h.href = n.u; hd.parentNode.insertBefore(h, hd); }
+  TD.ev = function (e) { if (!real) return; try { if (sessionStorage.getItem('td_' + e)) return; sessionStorage.setItem('td_' + e, '1'); fetch(TD.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'hit', e: e }), keepalive: true }).catch(function () { /* 넘어감 */ }); } catch (x) { /* 넘어감 */ } };
+  try {
+    if (real && !/^\/(app|admin|humani|humanize)\//.test(P)) {
+      try { got(JSON.parse(sessionStorage.getItem('td_st') || 'null')); } catch (e) { /* 새로 받음 */ }
+      var dy = new Date(Date.now() + 324e5).toISOString().slice(0, 10), nw = TD.get('td_day') !== dy ? 1 : 0, fr = ''; try { fr = d.referrer ? new URL(d.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { fr = ''; } if (fr === location.hostname.replace(/^www\./, '')) fr = ''; if (!fr && nw) { var us = /[?&]utm_source=([a-z0-9.\-]{2,24})/i.exec(location.search); if (us) fr = us[1].toLowerCase(); }
+      setTimeout(function () { if (nw) TD.set('td_day', dy); fetch(TD.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'hit', p: P, n: nw, r: fr }), keepalive: true }).then(function (r) { return r.json(); }).then(function (r) { got(r, 1); }).catch(function () { /* 넘어감 */ }); }, 700);
+    }
+  } catch (e) { /* 없어도 됨 */ }
+
   /* 방문 수: 무작위 번호 · 본 페이지 주소 · 들어온 사이트 이름만. 회원 화면에서는 보내지 않음 */
   try {
     if (w.__lv || /^\/(app|admin|apply)\//.test(location.pathname)) return; w.__lv = 1;

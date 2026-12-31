@@ -1,6 +1,7 @@
 # 틴디 사이트 공통 틀: 머리 · 바닥 · 검색 정보 · 지도
 import html, json, re, datetime
-SITE = "https://humanai.io.kr"; VER = "20261231a"; TODAY = "2026-12-30"
+SITE = "https://humanai.io.kr"; VER = "20261231b"; TODAY = "2026-12-30"
+MOD = {p: "2026-12-31" for p in ("/", "/pricing/", "/faq/", "/terms/", "/privacy/", "/apply/", "/guide/")}   # 글을 고친 쪽만 날짜를 올린다
 API = "https://script.google.com/macros/s/AKfycbwpv4iZqN7uMs-FkapfepX4fPvn-WNXcoPOuTqWPPb1yHYtydafQV6Q02aTPWfBaEc/exec"
 BRAND, EN = "틴디", "Tindy"
 BIZ = {"name": "성균관컨설팅", "ceo": "이채연", "no": "272-32-01885", "ecom": "제2026-경기송탄-0622", "addr": "경기도 수원시 장안구 서부로 2066 성균관대학교 브릿지팩토리(연구실)", "mail": "hello@humanai.io.kr"}
@@ -44,7 +45,7 @@ def faq_html(qa, open1=False): return '<div class="qa">' + "".join('<details%s><
 
 def page(path, title, desc, body, ld=None, noindex=False, js=(), css=(), og=None, kind="website", dock=True, app=False, head=""):
     url = SITE + path; og = og or "/og.png"
-    g = [ORG, WEB, {"@type": "WebPage", "@id": url + "#page", "url": url, "name": title, "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": SITE + "/#website"}, "dateModified": TODAY}] + (ld or [])
+    g = [ORG, WEB, {"@type": "WebPage", "@id": url + "#page", "url": url, "name": title, "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": SITE + "/#website"}, "dateModified": MOD.get(path, TODAY)}] + (ld or [])
     m = ['<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>%s</title><meta name="description" content="%s">' % (esc(title), esc(desc)),
          '<link rel="canonical" href="%s"><meta name="robots" content="%s">' % (url, "noindex,nofollow" if noindex else "index,follow,max-image-preview:large,max-snippet:-1"),
          '<meta name="application-name" content="틴디"><meta name="theme-color" content="#ffffff"><meta name="format-detection" content="telephone=no">',
